@@ -30,10 +30,15 @@ html, body { overflow-x: clip; }
 /* Step text: stacked in one grid cell so the box keeps the tallest step's height */
 .mx-steps { display: grid; }
 .mx-step {
-  grid-area: 1 / 1; opacity: 0; transform: translateY(10px); pointer-events: none;
-  transition: opacity .35s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+  /* Soft cross-fade: the old step fades out first, the new one fades in with only a
+     slight drift (no overshoot / bounce). */
+  grid-area: 1 / 1; opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity .3s ease-out, transform .3s ease-out;
 }
-.mx-step.is-active { opacity: 1; transform: none; pointer-events: auto; transition-delay: .08s; }
+.mx-step.is-active {
+  opacity: 1; transform: none; pointer-events: auto;
+  transition: opacity .6s ease-in-out .18s, transform .8s cubic-bezier(.25, .1, .25, 1) .18s;
+}
 .mx-step > * { width: 100% !important; position: relative !important; }
 
 /* Progress: five segments, click to jump */

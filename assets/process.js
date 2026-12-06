@@ -153,7 +153,9 @@
       var fill = clamp(p - i + 1, 0, 1);
       segs[i].querySelector('.mx-seg-fill').style.transform = 'scaleX(' + fill.toFixed(3) + ')';
     }
-    var a = Math.round(p);
+    // Switch text only once the scroll is clearly past the halfway point, so it doesn't
+    // flick back and forth (bounce) when the scroll settles near it.
+    var a = active < 0 ? Math.round(p) : (Math.abs(p - active) > 0.62 ? Math.round(p) : active);
     if (a !== active) {
       active = a;
       texts.forEach(function (t, i) { t.classList.toggle('is-active', i === a); t.setAttribute('aria-hidden', i === a ? 'false' : 'true'); });
