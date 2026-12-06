@@ -5,6 +5,10 @@
   var hero = document.querySelector('.framer-9h7oje');
   if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var root = document.documentElement;
+  // Track the cursor from the start, so the tilt can pick it up as soon as it's live
+  // (no need to move, click or re-enter the photo first).
+  var ptr = null;
+  window.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') ptr = [e.clientX, e.clientY]; }, { passive: true });
 
   var els = [].slice.call(hero.querySelectorAll('[data-appear]'));
   var parts = [];
@@ -87,13 +91,13 @@
      shifts. Mobile: follows the finger while touching; otherwise the phone's tilt (where
      the browser allows it without a permission prompt), plus a gentle tilt with scroll. */
   function tilt(photo) {
-    var img = photo.querySelector('img');
-    var radius = img ? getComputedStyle(img).borderRadius : '16px';
+    // Keep the photo's own rounded corners (from the Framer CSS) while it's transformed.
+    var radius = getComputedStyle(photo).borderRadius;
+    if (!parseFloat(radius)) radius = '16px';
     if (getComputedStyle(photo).position === 'static') photo.style.position = 'relative';
-    photo.style.borderRadius = radius;
+    photo.style.setProperty('--hp-r', radius);
     var sheen = document.createElement('div');
     sheen.className = 'hp-sheen';
-    sheen.style.borderRadius = radius;
     photo.appendChild(sheen);
 
     var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -126,8 +130,19 @@
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
     if (fine) {
-      photo.addEventListener('pointermove', function (e) { fromPoint(e.clientX, e.clientY); tg = 1; kick(); });
-      photo.addEventListener('pointerleave', function () { tx = ty = 0; tg = 0; kick(); });
+      // Listen on the window (not just the photo), so it reacts to wherever the cursor is.
+      var over = false;
+      function follow(cx, cy) {
+        var r = photo.getBoundingClientRect();
+        var inside = cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
+        if (inside) { fromPoint(cx, cy); tg = 1; over = true; kick(); }
+        else if (over) { tx = ty = 0; tg = 0; over = false; kick(); }
+      }
+      window.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') follow(e.clientX, e.clientY); }, { passive: true });
+      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && over) { tx = ty = 0; tg = 0; over = false; kick(); } });
+      // Scrolling moves the photo under a still cursor.
+      window.addEventListener('scroll', function () { if (ptr) follow(ptr[0], ptr[1]); }, { passive: true });
+      if (ptr) follow(ptr[0], ptr[1]); // cursor already resting on the photo
       return;
     }
 
