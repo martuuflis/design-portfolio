@@ -65,3 +65,50 @@
 .pc-simple.pc-anim .pc-card:not(.pc-in) .pc-media > div { transform: scale(1.1); }
 .pc-simple.pc-anim .pc-card.pc-in:not(.pc-done) .pc-media > div { transition: transform 1s cubic-bezier(.16, 1, .3, 1); }
 .pc-simple.pc-anim .pc-card:not(.pc-in) .pc-line { transform: translateY(14px); }
+
+/* "Coming soon" projects (no case study yet, see projects.js): a badge on the image,
+   a quieter image, the footer label as a status chip, and no link-style hover. */
+.pc-soon { cursor: default; }
+.pc-soon .pc-media > div { filter: saturate(.6) brightness(1.04); }
+.pc-soon .pc-media::after { /* soft veil so the image reads as "not ready yet" */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(247, 246, 249, .05), rgba(247, 246, 249, .35));
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-soon:hover .pc-media > div { transform: none; }
+}
+.pc-badge {
+  position: absolute; top: 16px; left: 16px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px 7px 12px; border-radius: 999px;
+  font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 600; line-height: 1;
+  color: rgb(84, 40, 132);
+  background: rgba(255, 255, 255, .88);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px rgba(112, 52, 172, .14), 0 6px 18px -8px rgba(35, 20, 60, .3);
+}
+.pc-badge-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: rgb(112, 52, 172); }
+.pc-badge-dot::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgb(112, 52, 172);
+  animation: pc-pulse 2s ease-out infinite;
+}
+@keyframes pc-pulse { from { transform: scale(1); opacity: .6; } to { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pc-badge-dot::after { animation: none; } }
+/* Footer label: "Coming soon" becomes a muted status chip */
+.pc-soon .framer-Iych2, .pc-soon .framer-Iych2 [data-framer-component-type="RichTextContainer"] { overflow: visible !important; width: auto !important; }
+.pc-soon .framer-Iych2 h6 {
+  display: inline-flex !important; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px; white-space: nowrap; width: max-content !important;
+  border: 1px dashed rgba(112, 52, 172, .35);
+  color: rgb(112, 52, 172) !important; --framer-text-color: rgb(112, 52, 172) !important;
+  font-size: 15px !important; --framer-font-size: 15px !important;
+}
+.pc-soon .framer-Iych2 h6::before {
+  content: ""; width: 14px; height: 14px; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 599.98px) {
+  .pc-badge { top: 12px; left: 12px; font-size: 13px; padding: 6px 12px 6px 10px; }
+}

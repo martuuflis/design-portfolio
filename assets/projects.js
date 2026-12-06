@@ -29,6 +29,18 @@
     card.classList.add('pc-card');
     var media = card.querySelector('.framer-oxsss2, .framer-i3721');
     if (media) media.classList.add('pc-media');
+    // Projects without a case study yet (no link): mark them "coming soon".
+    if (!card.getAttribute('href')) {
+      card.classList.add('pc-soon');
+      card.setAttribute('aria-disabled', 'true');
+      card.removeAttribute('tabindex');
+      if (media && !media.querySelector('.pc-badge')) {
+        var badge = document.createElement('span');
+        badge.className = 'pc-badge';
+        badge.innerHTML = '<span class="pc-badge-dot" aria-hidden="true"></span>Coming soon';
+        media.appendChild(badge);
+      }
+    }
     var slot = card.querySelector('.framer-kgwco4-container');
     if (slot && !slot.querySelector('.pc-arrow')) slot.innerHTML = ARROW;
     // Text lines that follow the image in.
