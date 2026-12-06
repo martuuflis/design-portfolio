@@ -55,22 +55,27 @@
   // Fixed pseudo-random layout per tile (same every visit).
   function rnd(i, k) { var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }
   var n = items.length;
-  var depth = items.map(function (_, i) { return 0.25 + 0.95 * rnd(i, 1); }); // 0.25 far … 1.2 near
-  var spin = items.map(function (_, i) { return (rnd(i, 2) - 0.5) * 90; });   // starting tilt, deg
-  var lift = items.map(function (_, i) { return (rnd(i, 3) - 0.35) * 1.0; }); // vertical scatter, × vh
+  // Depths spread evenly (not random), so no tile ends up tiny and barely moving.
+  var DEPTHS = [1.1, 0.6, 0.95, 1.2, 0.75, 1.0, 0.65, 1.15, 0.85, 0.9];
+  var depth = items.map(function (_, i) { return DEPTHS[i % DEPTHS.length]; }); // 0.6 far … 1.2 near
+  // Every tile starts clearly tilted (alternating direction, 18–45°).
+  var spin = items.map(function (_, i) { return (i % 2 ? 1 : -1) * (18 + 27 * rnd(i, 2)); });
   var scatter = [];
 
   function layout() {
     var g = grid.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
-    var gcx = g.left + g.width / 2;
+    var gcx = g.left + g.width / 2, gcy = g.top + g.height / 2;
     scatter = lis.map(function (li, i) {
       var r = li.getBoundingClientRect();
-      var cx = r.left + r.width / 2;
-      // Push each tile outward from the grid centre, further for nearer layers, so
-      // they fill the width of the screen; plus a little sideways jitter.
-      var out = (cx - gcx) / Math.max(1, g.width / 2); // -1 … 1
-      var dx = out * vw * (0.22 + 0.32 * depth[i]) + (rnd(i, 4) - 0.5) * vw * 0.16;
-      var dy = lift[i] * vh * (0.45 + 0.55 * depth[i]);
+      var ox = (r.left + r.width / 2 - gcx) / Math.max(1, g.width / 2);   // -1 … 1
+      var oy = (r.top + r.height / 2 - gcy) / Math.max(1, g.height / 2); // -1 … 1
+      // Outward from the grid centre; centre tiles pick a side. Every tile travels at
+      // least ~25% of the width and ~15% of the height; nearer layers a bit further.
+      var ux = Math.abs(ox) > 0.25 ? (ox > 0 ? 1 : -1) : (rnd(i, 4) > 0.5 ? 1 : -1);
+      var uy = Math.abs(oy) > 0.25 ? (oy > 0 ? 1 : -1) : (rnd(i, 3) > 0.5 ? 1 : -1);
+      var reach = 0.8 + 0.3 * depth[i];
+      var dx = ux * (0.25 + 0.22 * Math.abs(ox) + 0.1 * rnd(i, 5)) * vw * reach;
+      var dy = uy * (0.15 + 0.2 * rnd(i, 6)) * vh * reach;
       return [dx, dy];
     });
   }
@@ -100,7 +105,7 @@
       var y = s[1] * k + py * 10 * d;
       var rot = spin[i] * k;
       var sc = 1 + (d - 0.7) * 1.1 * k; // near ones bigger, far ones smaller while scattered
-      var blur = Math.max(0, (0.7 - d)) * 10 * k;
+      var blur = Math.max(0, (0.9 - d)) * 12 * k;
       var el = items[i];
       el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
       el.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
