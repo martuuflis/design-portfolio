@@ -3,7 +3,8 @@
    from the same tiles. Parallax assembly: the logos start scattered around the section
    at different depths (near = big and sharp, far = small and blurred) and, as you
    scroll, fly in at different speeds and settle into the grid.
-   Once assembled, they drift slightly with the pointer according to their depth. */
+   Once assembled (desktop): mouse drift. All cards slide with the cursor by depth, and
+   the ones near it lean toward it, tilt to face it and grow slightly. */
 (function () {
   var tools = document.querySelector('.framer-1sv6mr3');
   if (!tools) return;
@@ -88,11 +89,18 @@
     target = clamp((vh * 0.95 - r.top) / (vh * 0.75));
   }
 
-  // Pointer parallax (desktop): -1 … 1, smoothed.
-  var px = 0, py = 0, tpx = 0, tpy = 0;
+  // Mouse drift (desktop). Pointer position in viewport px and an "engaged" amount
+  // (1 while the cursor is over the section), all smoothed in tick().
+  var mx = 0, my = 0, tmx = 0, tmy = 0, eng = 0, teng = 0;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function clampS(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 
   function render(p) {
+    // The drift fades in as the tiles finish assembling.
+    var w = eng * clamp((p - 0.85) / 0.15);
+    var sr = w > 0.001 ? tools.getBoundingClientRect() : null;
+    var gx = sr ? clampS((mx - sr.left) / sr.width * 2 - 1) : 0;
+    var gy = sr ? clampS((my - sr.top) / sr.height * 2 - 1) : 0;
     for (var i = 0; i < n; i++) {
       var d = depth[i];
       // Near layers start first and cover more distance, so they move faster than the
@@ -101,13 +109,27 @@
       var t = clamp((p - delay) / 0.8);
       var k = 1 - ease(t); // 1 scattered … 0 in place
       var s = scatter[i] || [0, 0];
-      var x = s[0] * k + px * 14 * d;
-      var y = s[1] * k + py * 10 * d;
+      var x = s[0] * k, y = s[1] * k;
       var rot = spin[i] * k;
       var sc = 1 + (d - 0.7) * 1.1 * k; // near ones bigger, far ones smaller while scattered
+      var rx = 0, ry = 0;
+      if (w > 0.001) {
+        // 1) Group drift: every card slides with the cursor, nearer layers further.
+        x += gx * 26 * d * w;
+        y += gy * 16 * d * w;
+        // 2) Cards close to the cursor lean toward it, tilt to face it and grow a bit.
+        var c = lis[i].getBoundingClientRect();
+        var dx = mx - (c.left + c.width / 2), dy = my - (c.top + c.height / 2);
+        var f = Math.exp(-(dx * dx + dy * dy) / (2 * 160 * 160)) * w; // 0 … 1 by distance
+        x += dx * 0.16 * f;
+        y += dy * 0.16 * f;
+        ry = clampS(dx / 110) * 16 * f;
+        rx = -clampS(dy / 110) * 16 * f;
+        sc += 0.07 * f;
+      }
       var blur = Math.max(0, (0.9 - d)) * 12 * k;
       var el = items[i];
-      el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+      el.style.transform = 'perspective(700px) translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
       el.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
       el.style.opacity = (0.35 + 0.65 * clamp(t * 1.6)).toFixed(3);
       el.style.zIndex = String(Math.round(d * 10));
@@ -121,9 +143,11 @@
     last = now;
     var a = 1 - Math.exp(-dt / 220);
     cur += (target - cur) * a;
-    px += (tpx - px) * a; py += (tpy - py) * a;
-    var done = Math.abs(target - cur) < 0.0005 && Math.abs(tpx - px) < 0.002 && Math.abs(tpy - py) < 0.002;
-    if (done) { cur = target; px = tpx; py = tpy; }
+    // The drift follows the cursor faster than the scroll assembly, with a soft lag.
+    var b = 1 - Math.exp(-dt / 120);
+    mx += (tmx - mx) * b; my += (tmy - my) * b; eng += (teng - eng) * b;
+    var done = Math.abs(target - cur) < 0.0005 && Math.abs(tmx - mx) < 0.3 && Math.abs(tmy - my) < 0.3 && Math.abs(teng - eng) < 0.002;
+    if (done) { cur = target; mx = tmx; my = tmy; eng = teng; }
     render(cur);
     if (!done) kick(); else last = 0;
   }
@@ -141,13 +165,13 @@
   window.addEventListener('load', onResize);
   if (fine) {
     tools.addEventListener('pointermove', function (ev) {
-      if (target < 1) return;
-      var r = tools.getBoundingClientRect();
-      tpx = ((ev.clientX - r.left) / r.width - 0.5) * 2;
-      tpy = ((ev.clientY - r.top) / r.height - 0.5) * 2;
+      if (teng === 0) { mx = ev.clientX; my = ev.clientY; } // no jump on first entry
+      tmx = ev.clientX; tmy = ev.clientY; teng = 1;
       kick();
     });
-    tools.addEventListener('pointerleave', function () { tpx = tpy = 0; kick(); });
+    tools.addEventListener('pointerleave', function () { teng = 0; kick(); });
+    // Scrolling moves the cards under a still cursor: keep the effect in step.
+    window.addEventListener('scroll', function () { if (teng) kick(); }, { passive: true });
   }
   layout(); measure(); cur = target; render(cur);
 })();
