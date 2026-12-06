@@ -162,6 +162,9 @@ def transform(doc):
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/stack.css">\n</head>', 1)
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/testimonials.css">\n</head>', 1)
         doc = doc.replace("</body>", '<script src="assets/testimonials.js" defer></script>\n</body>', 1)
+        # Hero load intro.
+        doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/intro.css">\n</head>', 1)
+        doc = doc.replace("</body>", '<script src="assets/intro.js" defer></script>\n</body>', 1)
         doc = doc.replace("</body>", '<script src="assets/stack.js" defer></script>\n</body>', 1)
     return doc
 
