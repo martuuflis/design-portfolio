@@ -78,7 +78,12 @@
   work.classList.add('pc-anim');
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('pc-in'); io.unobserve(e.target); }
+      if (e.isIntersecting) {
+        var card = e.target;
+        card.classList.add('pc-in'); io.unobserve(card);
+        // Once the entrance has played, hover uses its own quick timing (no delay).
+        setTimeout(function () { card.classList.add('pc-done'); }, 1800);
+      }
     });
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
   cards.forEach(function (c) { io.observe(c); });

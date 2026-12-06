@@ -2,7 +2,7 @@
 
 /* Media box: clip the image so it can zoom inside its frame */
 .pc-media { overflow: hidden !important; isolation: isolate; }
-.pc-media > div { transition: transform .8s cubic-bezier(.16, 1, .3, 1); }
+.pc-media > div { transition: transform .55s cubic-bezier(.16, 1, .3, 1); } /* same timing as the CTA */
 
 /* Hover (real pointers only) */
 @media (hover: hover) and (pointer: fine) {
@@ -28,7 +28,7 @@
   transition: opacity .7s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1);
 }
 .pc-anim .pc-media { transition: clip-path 1.1s cubic-bezier(.65, 0, .35, 1) .15s; }
-.pc-anim .pc-card.pc-in .pc-media > div { transition: transform 1.6s cubic-bezier(.16, 1, .3, 1) .15s; }
+.pc-anim .pc-card.pc-in:not(.pc-done) .pc-media > div { transition: transform 1.6s cubic-bezier(.16, 1, .3, 1) .15s; } /* entrance only */
 .pc-anim .pc-line { transition: opacity .7s ease var(--d, 0s), transform .9s cubic-bezier(.34, 1.4, .64, 1) var(--d, 0s); }
 
 /* Card UI: the cards are white on a white section, so give them a soft shadow and a
