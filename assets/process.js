@@ -117,6 +117,9 @@
 
   function render(p) {
     var narrow = narrowMQ.matches; // deck above the text (tablet / mobile)
+    // Distance (px) that takes a card fully past the right edge of the window, including tilt.
+    var dr = deck.getBoundingClientRect();
+    var exitPx = window.innerWidth - dr.left + dr.width * 0.25;
     for (var i = 0; i < N; i++) {
       var d = p - i, c = cards[i], s;
       var alt = i % 2 ? 1 : -1;
@@ -125,9 +128,16 @@
         // text column; on narrow screens alternate left/right (nothing beside the deck).
         var dir = narrow ? alt : 1;
         var dd = Math.min(d, 1), e = dd * dd * (3 - 2 * dd); // smoothstep
-        var x = dir * (narrow ? 115 : 80) * e, y = -12 * e, rot = alt * 14 * e, sc = 1 - 0.04 * e;
-        c.style.opacity = clamp(1 - (d - 0.35) / 0.4, 0, 1).toFixed(3);
-        s = 'translate3d(' + x.toFixed(2) + '%,' + y.toFixed(2) + '%,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+        var y = -12 * e, rot = alt * 14 * e, sc = 1 - 0.04 * e, xs;
+        if (narrow) {
+          xs = (dir * 115 * e).toFixed(2) + '%';
+          c.style.opacity = clamp(1 - (d - 0.35) / 0.4, 0, 1).toFixed(3);
+        } else {
+          // Desktop: fly all the way off the right edge of the window; stay opaque until gone.
+          xs = (exitPx * e).toFixed(1) + 'px';
+          c.style.opacity = d >= 1 ? '0' : '1';
+        }
+        s = 'translate3d(' + xs + ',' + y.toFixed(2) + '%,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
       } else {
         // Waiting in the stack: further back = smaller, lower, slightly fanned.
         // Tighter on narrow screens so the stack stays inside the deck, clear of the text.

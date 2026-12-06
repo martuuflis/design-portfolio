@@ -3,7 +3,11 @@
 #process .framer-4d9we6 { overflow: visible !important; }
 
 .mx { position: relative; width: 100%; height: calc(100vh + 4 * 85vh); }
-.mx-pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; }
+/* Cards may fly past the white card all the way to the window edge; clip only there
+   (overflow-x: clip makes no scroll container, so sticky keeps working). */
+html, body { overflow-x: clip; }
+.mx-pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: visible; }
+.mx-deck { z-index: 2; }
 .mx-grid {
   width: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
   gap: clamp(32px, 6vw, 96px);
