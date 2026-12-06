@@ -1,11 +1,60 @@
-/* Sticky step images in "My design methodology" (see process.js) */
-#process .framer-1q7lb7l .framer-1be85w1 { overflow: hidden; }
-#process .px-layer {
-  opacity: 0;
-  transform: scale(1.04);
-  transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1);
+/* "My design methodology" pinned scroll stage (see process.js) */
+#process.mx-ready .framer-1xtek2c { display: none !important; }
+#process .framer-4d9we6 { overflow: visible !important; }
+
+.mx { position: relative; width: 100%; height: calc(100vh + 4 * 85vh); }
+.mx-pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; }
+.mx-grid {
+  width: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  gap: clamp(32px, 6vw, 96px);
 }
-#process .px-layer.is-active { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  #process .px-layer { transform: none; transition: opacity .2s linear; }
+/* Text on the left, deck on the right (desktop) */
+.mx-copy { grid-column: 1; grid-row: 1; }
+.mx-deck { grid-column: 2; grid-row: 1; }
+
+/* Deck of cards */
+.mx-deck { position: relative; width: min(100%, 460px); aspect-ratio: 11 / 10; justify-self: center; }
+.mx-card {
+  position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: #eceaf1;
+  box-shadow: 0 18px 40px -18px rgba(35, 20, 60, .35), 0 2px 6px rgba(35, 20, 60, .08);
+  transform-origin: 50% 90%; will-change: transform, opacity;
+}
+.mx-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Step text: stacked in one grid cell so the box keeps the tallest step's height */
+.mx-steps { display: grid; }
+.mx-step {
+  grid-area: 1 / 1; opacity: 0; transform: translateY(10px); pointer-events: none;
+  transition: opacity .35s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.mx-step.is-active { opacity: 1; transform: none; pointer-events: auto; transition-delay: .08s; }
+.mx-step > * { width: 100% !important; position: relative !important; }
+
+/* Progress: five segments, click to jump */
+.mx-progress { display: flex; gap: 10px; margin-top: 32px; }
+.mx-seg {
+  flex: 1; min-width: 0; background: none; border: 0; padding: 6px 0; cursor: pointer;
+  display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: inherit;
+}
+.mx-seg-bar { display: block; height: 3px; border-radius: 3px; background: rgba(35, 47, 52, .12); overflow: hidden; }
+.mx-seg-fill { display: block; height: 100%; background: rgb(112, 52, 172); transform-origin: 0 50%; transform: scaleX(0); }
+.mx-seg-label {
+  font-family: "DM Sans", sans-serif; font-size: 12px; line-height: 1.2; color: rgba(35, 47, 52, .5);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .3s;
+}
+.mx-seg.is-active .mx-seg-label { color: rgb(35, 47, 52); }
+.mx-seg:focus-visible { outline: 2px solid rgb(112, 52, 172); outline-offset: 4px; border-radius: 4px; }
+
+/* Tablet and mobile: deck on top, text below, all on one screen */
+@media (max-width: 959.98px) {
+  .mx { height: calc(100svh + 4 * 75svh); }
+  .mx-pin { height: 100svh; align-items: stretch; padding: 72px 0 24px; box-sizing: border-box; }
+  .mx-grid { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 28px; align-items: stretch; }
+  .mx-deck { grid-column: 1; grid-row: 1; width: min(100%, 520px); aspect-ratio: auto; height: 100%; max-height: 48svh; align-self: center; }
+  .mx-copy { grid-column: 1; grid-row: 2; }
+  .mx-progress { margin-top: 20px; }
+}
+@media (max-width: 599.98px) {
+  .mx-seg-label { font-size: 11px; }
+  .mx-progress { gap: 6px; }
 }

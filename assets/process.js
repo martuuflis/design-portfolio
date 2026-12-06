@@ -1,57 +1,163 @@
-/* "My design methodology" (desktop): the sticky image card next to the steps swaps to the
-   image of the step being read, with a soft crossfade. Framer did this with component
-   variants; the static export only kept the first image. */
+/* "My design methodology": a pinned scroll stage.
+   While you scroll through the section it stays on screen: the step text stays in
+   place and swaps with a quick fade, and the step images are a deck of cards. Each
+   card gets flicked away (alternating left/right) as the next one rises from the
+   stack. Driven by scroll position, smoothed over time. The original Framer layout
+   stays in the page and is only hidden once the stage is built. */
 (function () {
   var section = document.getElementById('process');
   if (!section) return;
+  var list = section.querySelector('.framer-1xtek2c');
+  var host = section.querySelector('.framer-4d9we6');
+  if (!list || !host) return;
+
   // Image for each step (Understand, Explore, Define, Develop, Deliver), by asset name.
-  var KEYS = ['95sqwNJFOwNX', 'E1pTAxrgsmvl', 'lIAesMRNPJ0R', 'UG8cUJBokxpt', 'tvkogJzh496h'];
-  var cards = [].slice.call(section.querySelectorAll('.framer-1q7lb7l .framer-1be85w1'));
-  if (!cards.length) return;
+  var STEPS = [
+    { key: '95sqwNJFOwNX', pos: 'center top' },
+    { key: 'E1pTAxrgsmvl', pos: 'center' },
+    { key: 'lIAesMRNPJ0R', pos: 'left top' },
+    { key: 'UG8cUJBokxpt', pos: 'left top' },
+    { key: 'tvkogJzh496h', pos: 'left top' }
+  ];
+  var N = STEPS.length;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function findImg(key) {
-    return [].filter.call(section.querySelectorAll('img'), function (i) {
-      return (i.getAttribute('src') || '').indexOf('assets/' + key) === 0 && !i.closest('.framer-1q7lb7l');
-    })[0] || section.querySelector('img[src^="assets/' + key + '"]');
-  }
-
-  var stacks = cards.map(function (card) {
-    var base = card.querySelector('[data-framer-background-image-wrapper]');
-    if (!base) return null;
-    base.classList.add('px-layer', 'is-active');
-    var layers = [base];
-    for (var i = 1; i < KEYS.length; i++) {
-      var src = findImg(KEYS[i]);
-      if (!src) { layers.push(null); continue; }
-      var layer = base.cloneNode(false);
-      layer.classList.remove('is-active');
-      var img = src.cloneNode(false);
-      img.removeAttribute('sizes');
-      img.setAttribute('loading', 'lazy');
-      layer.appendChild(img);
-      card.appendChild(layer);
-      layers.push(layer);
-    }
-    return layers;
-  }).filter(Boolean);
-
-  // Each step id exists once per breakpoint layout; use whichever copy is showing.
-  function stepEl(n) {
-    return [].filter.call(section.querySelectorAll('[id="process-' + n + '"]'), function (e) { return e.offsetParent; })[0];
-  }
-  var current = 0;
-
-  function update() {
-    var line = window.innerHeight * 0.5, active = 0;
-    KEYS.forEach(function (_, i) { var s = stepEl(i + 1); if (s && s.getBoundingClientRect().top < line) active = i; });
-    if (active === current) return;
-    current = active;
-    stacks.forEach(function (layers) {
-      layers.forEach(function (l, i) { if (l) l.classList.toggle('is-active', i === active); });
+  function bestSrc(key) {
+    var imgs = [].filter.call(section.querySelectorAll('img'), function (i) {
+      return (i.getAttribute('src') || '').indexOf('assets/' + key) === 0;
     });
+    if (!imgs.length) return null;
+    // Prefer the largest candidate in srcset, else src.
+    var best = imgs[0].getAttribute('src'), bestW = 0;
+    imgs.forEach(function (i) {
+      (i.getAttribute('srcset') || '').split(',').forEach(function (c) {
+        var p = c.trim().split(/\s+/), w = parseInt(p[1], 10) || 0;
+        if (p[0] && w > bestW) { bestW = w; best = p[0]; }
+      });
+    });
+    return best;
   }
 
-  window.addEventListener('scroll', update, { passive: true }); // cheap: five position reads
-  window.addEventListener('resize', update);
-  update();
+  // ---- Build the stage --------------------------------------------------
+  var stage = document.createElement('div');
+  stage.className = 'mx';
+  stage.innerHTML =
+    '<div class="mx-pin"><div class="mx-grid">' +
+      '<div class="mx-deck" aria-hidden="true"></div>' +
+      '<div class="mx-copy"><div class="mx-steps"></div>' +
+        '<div class="mx-progress" role="tablist" aria-label="Design process steps"></div>' +
+      '</div>' +
+    '</div></div>';
+  var deck = stage.querySelector('.mx-deck');
+  var stepsBox = stage.querySelector('.mx-steps');
+  var progress = stage.querySelector('.mx-progress');
+
+  var cards = [], texts = [], segs = [];
+  for (var i = 0; i < N; i++) {
+    var src = document.getElementById('process-' + (i + 1));
+    var block = src && src.firstElementChild;
+    var label = block ? (block.querySelector('[data-framer-name="category"]') || block).textContent.trim() : 'Step ' + (i + 1);
+
+    var t = document.createElement('div');
+    t.className = 'mx-step';
+    t.setAttribute('role', 'tabpanel');
+    if (block) t.appendChild(block.cloneNode(true));
+    stepsBox.appendChild(t);
+    texts.push(t);
+
+    var card = document.createElement('div');
+    card.className = 'mx-card';
+    var url = bestSrc(STEPS[i].key);
+    if (url) {
+      var img = document.createElement('img');
+      img.src = url; img.alt = ''; img.decoding = 'async';
+      if (i > 1) img.loading = 'lazy';
+      img.style.objectPosition = STEPS[i].pos;
+      card.appendChild(img);
+    }
+    deck.appendChild(card);
+    cards.push(card);
+
+    var seg = document.createElement('button');
+    seg.type = 'button';
+    seg.className = 'mx-seg';
+    seg.setAttribute('role', 'tab');
+    seg.innerHTML = '<span class="mx-seg-bar"><span class="mx-seg-fill"></span></span><span class="mx-seg-label"></span>';
+    seg.querySelector('.mx-seg-label').textContent = label;
+    seg.addEventListener('click', jumpTo.bind(null, i));
+    progress.appendChild(seg);
+    segs.push(seg);
+  }
+
+  host.appendChild(stage);
+  section.classList.add('mx-ready'); // hides the original Framer step list
+
+  // ---- Scroll mapping ---------------------------------------------------
+  var target = 0, cur = 0, active = -1;
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function measure() {
+    var r = stage.getBoundingClientRect();
+    var run = stage.offsetHeight - window.innerHeight; // scroll distance while pinned
+    // Hold each step for a beat before moving on: progress pauses near whole numbers.
+    var raw = run > 0 ? clamp(-r.top / run, 0, 1) * (N - 1) : 0;
+    var whole = Math.floor(raw), f = raw - whole;
+    var hold = 0.18; // fraction of each step's scroll spent resting
+    f = clamp((f - hold) / (1 - 2 * hold), 0, 1);
+    target = Math.min(N - 1, whole + f);
+  }
+
+  function jumpTo(i) {
+    var run = stage.offsetHeight - window.innerHeight;
+    var top = stage.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (run * i) / (N - 1) + 1, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  function render(p) {
+    for (var i = 0; i < N; i++) {
+      var d = p - i, c = cards[i], s;
+      if (d >= 0) {
+        // Leaving: flick off to the side with a tilt (alternating direction).
+        var dir = i % 2 ? 1 : -1;
+        var dd = Math.min(d, 1), e = dd * dd * (3 - 2 * dd); // smoothstep
+        var x = dir * 115 * e, y = -12 * e, rot = dir * 16 * e, sc = 1 - 0.04 * e;
+        c.style.opacity = clamp(1 - (d - 0.55) / 0.35, 0, 1).toFixed(3);
+        s = 'translate3d(' + x.toFixed(2) + '%,' + y.toFixed(2) + '%,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+      } else {
+        // Waiting in the stack: further back = smaller, lower, slightly fanned.
+        var k = -d, fan = (i % 2 ? 1 : -1) * Math.min(k, 2) * 2.5;
+        c.style.opacity = clamp(3 - k, 0, 1).toFixed(3);
+        s = 'translate3d(0,' + (Math.min(k, 3) * 5).toFixed(2) + '%,0) rotate(' + fan.toFixed(2) + 'deg) scale(' + (1 - Math.min(k, 3) * 0.06).toFixed(4) + ')';
+      }
+      if (reduce) { s = 'none'; c.style.opacity = Math.round(p) === i ? '1' : '0'; }
+      c.style.transform = s;
+      c.style.zIndex = String(N - i);
+      var fill = clamp(p - i + 1, 0, 1);
+      segs[i].querySelector('.mx-seg-fill').style.transform = 'scaleX(' + fill.toFixed(3) + ')';
+    }
+    var a = Math.round(p);
+    if (a !== active) {
+      active = a;
+      texts.forEach(function (t, i) { t.classList.toggle('is-active', i === a); t.setAttribute('aria-hidden', i === a ? 'false' : 'true'); });
+      segs.forEach(function (s, i) { s.classList.toggle('is-active', i === a); s.setAttribute('aria-selected', i === a ? 'true' : 'false'); });
+    }
+  }
+
+  // Time-based smoothing (same feel at 60Hz / 120Hz).
+  var raf = 0, last = 0;
+  function tick(now) {
+    raf = 0;
+    var dt = last ? Math.min(now - last, 100) : 16;
+    last = now;
+    cur += (target - cur) * (1 - Math.exp(-dt / 110));
+    if (Math.abs(target - cur) < 0.0005) cur = target;
+    render(cur);
+    if (cur !== target) kick(); else last = 0;
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+
+  function onScroll() { measure(); if (reduce) { cur = target; render(cur); } else kick(); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  measure(); cur = target; render(cur);
 })();
