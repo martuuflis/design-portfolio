@@ -152,6 +152,8 @@ def transform(doc):
             '<h2 class="framer-text framer-styles-preset-ettx7" data-styles-preset="WGf0PE3EJ" style="--framer-text-alignment:center">My design stack</h2>',
             doc,
         )
+        # Testimonials copy edits.
+        doc = doc.replace("Worked together at Tekman &amp; Mundimoto", "Worked together at Tekman")
         # "My design stack": parallax logo grid instead of the ticker.
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/stack.css">\n</head>', 1)
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/testimonials.css">\n</head>', 1)
