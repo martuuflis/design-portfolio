@@ -4,7 +4,7 @@
 
   var N = 6;
   var HALF = [6, 5.25, 4.5, 3.75, 3, 2.25]; // half of each dot's size for centering
-  var LERP = [0.70, 0.60, 0.50, 0.42, 0.35, 0.28]; // chain: each dot chases the previous
+  var RATE = 30; // exponential rate — same for all dots, matching worksruthi
 
   var wrap = document.createElement('div');
   wrap.className = 'mx-trail';
@@ -33,12 +33,11 @@
 
   var lastT = 0;
   (function loop(t) {
-    var dt = lastT ? Math.min(t - lastT, 50) : 16.67;
+    var dt = Math.min((lastT ? t - lastT : 16.67) / 1000, 0.05); // seconds, capped at 50ms
     lastT = t;
+    var f = 1 - Math.exp(-RATE * dt); // exponential decay, frame-rate independent
     if (active) {
       for (var i = 0; i < N; i++) {
-        // frame-rate independent lerp: same feel at 60 Hz and 120 Hz
-        var f = 1 - Math.pow(1 - LERP[i], dt / 16.67);
         var tx = i === 0 ? mx : dots[i - 1].x;
         var ty = i === 0 ? my : dots[i - 1].y;
         dots[i].x += (tx - dots[i].x) * f;
