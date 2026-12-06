@@ -43,7 +43,7 @@
   });
   document.body.appendChild(burst);
 
-  var mx = -999, my = -999, active = false;
+  var mx = -999, my = -999, active = false, isDown = false;
 
   document.addEventListener('mousemove', function (e) {
     mx = e.clientX;
@@ -57,29 +57,37 @@
   });
 
   document.addEventListener('mousedown', function () {
+    isDown = true;
     wrap.classList.add('is-down');
     burst.classList.add('is-on');
   });
 
   document.addEventListener('mouseup', function () {
+    isDown = false;
+    // snap dots to cursor so trail resumes from correct position
+    dots.forEach(function (d) { d.x = mx; d.y = my; });
     wrap.classList.remove('is-down');
     burst.classList.remove('is-on');
   });
 
   document.addEventListener('mouseleave', function () {
     active = false;
+    isDown = false;
     wrap.classList.remove('is-down');
     burst.classList.remove('is-on');
   });
 
   var lastT = 0;
   (function loop(t) {
-    var dt = Math.min((lastT ? t - lastT : 16.67) / 1000, 0.05); // seconds, capped at 50ms
+    var dt = Math.min((lastT ? t - lastT : 16.67) / 1000, 0.05);
     lastT = t;
-    var f = 1 - Math.exp(-RATE * dt); // exponential decay, frame-rate independent
+    // on click: all dots race to cursor at 4× speed (collapse toward burst center)
+    var rate = isDown ? RATE * 4 : RATE;
+    var f = 1 - Math.exp(-rate * dt);
     for (var i = 0; i < N; i++) {
-      var tx = i === 0 ? mx : dots[i - 1].x;
-      var ty = i === 0 ? my : dots[i - 1].y;
+      // on click every dot chases the cursor directly, not the previous dot
+      var tx = isDown ? mx : (i === 0 ? mx : dots[i - 1].x);
+      var ty = isDown ? my : (i === 0 ? my : dots[i - 1].y);
       dots[i].x += (tx - dots[i].x) * f;
       dots[i].y += (ty - dots[i].y) * f;
       dots[i].el.style.transform = 'translate3d(' +
