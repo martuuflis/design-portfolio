@@ -82,11 +82,14 @@
   }
 
   var target = 0, cur = 0;
+  var section = tools.closest('#experience') || tools;
   function measure() {
     var vh = window.innerHeight, r = grid.getBoundingClientRect();
-    // Starts once the grid is on screen (top in the lower 5%) and takes a long stretch
-    // of scroll to settle (done when its top is ~20% from the top), so it stays smooth.
-    target = clamp((vh * 0.95 - r.top) / (vh * 0.75));
+    // Starts once the grid is on screen (top in the lower 5%) and settles exactly when
+    // the section (one full screen tall) fills the window, so the footer never shows
+    // while the tiles are still flying in.
+    var end = r.top - section.getBoundingClientRect().top; // grid top when the section top hits 0
+    target = clamp((vh * 0.95 - r.top) / Math.max(vh * 0.3, vh * 0.95 - end));
   }
 
   // Mouse drift (desktop). Pointer position in viewport px and an "engaged" amount
@@ -131,7 +134,7 @@
       var el = items[i];
       el.style.transform = 'perspective(700px) translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
       el.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
-      el.style.opacity = (0.35 + 0.65 * clamp(t * 1.6)).toFixed(3);
+      el.style.opacity = clamp(t * 2.2).toFixed(3); // hidden until it starts moving in
       el.style.zIndex = String(Math.round(d * 10));
     }
   }
