@@ -78,8 +78,9 @@
   var target = 0, cur = 0;
   function measure() {
     var vh = window.innerHeight, r = grid.getBoundingClientRect();
-    // 0 when the grid's top is a bit below the screen, 1 once it's ~40% up.
-    target = clamp((vh * 1.3 - r.top) / (vh * 0.95));
+    // Wait until the section is well on screen: 0 while the grid top is in the lower
+    // ~10% of the screen, 1 once it is ~35% from the top.
+    target = clamp((vh * 0.9 - r.top) / (vh * 0.55));
   }
 
   // Pointer parallax (desktop): -1 … 1, smoothed.
