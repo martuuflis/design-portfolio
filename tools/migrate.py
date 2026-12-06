@@ -128,6 +128,9 @@ def transform(doc):
     doc = doc.replace(f'rel="canonical" href="{OLD}/"', f'rel="canonical" href="{NEW}/"')
     doc = doc.replace(f'content="{OLD}/"', f'content="{NEW}/"')
     doc = re.sub(re.escape(OLD) + r"/?", "./", doc)
+    # Broken email link in the Framer site -> mailto.
+    doc = doc.replace('href="https://martagraib@gmail.com" target="_blank" rel="noopener"', 'href="mailto:martagraib@gmail.com"')
+    doc = doc.replace('href="https://martagraib@gmail.com"', 'href="mailto:martagraib@gmail.com"')
     # Assets -> local (og/twitter images must stay absolute).
     def repl(m):
         return local_name(m.group(0))
