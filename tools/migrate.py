@@ -155,7 +155,7 @@ def transform(doc):
         # Testimonials copy edits.
         doc = doc.replace("Worked together at Tekman &amp; Mundimoto", "Worked together at Tekman")
         for full, short in {"Jordi Pellat Massó": "Jordi Pellat", "Joan Vilà Cunyat": "Joan Vilà",
-                            "Manuel Gijón Agudo": "Manuel Gijón", "Miguel Herrranz Castro": "Miguel Herrranz",
+                            "Manuel Gijón Agudo": "Manuel Gijón", "Miguel Herrranz Castro": "Miguel Herranz",
                             "Miguel March Piris": "Miguel March"}.items():
             doc = doc.replace(">" + full + "<", ">" + short + "<")  # first surname only
         # "My design stack": parallax logo grid instead of the ticker.
