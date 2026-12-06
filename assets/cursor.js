@@ -2,9 +2,9 @@
   if (!window.matchMedia('(pointer: fine)').matches) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var N = 8;
-  var HALF = [6, 5.25, 4.5, 3.75, 3, 2.25, 1.5, 0.75]; // half of each dot's size for centering
-  var LERP = [0.70, 0.52, 0.38, 0.28, 0.20, 0.15, 0.11, 0.08]; // chain: each dot chases the previous
+  var N = 6;
+  var HALF = [6, 5.25, 4.5, 3.75, 3, 2.25]; // half of each dot's size for centering
+  var LERP = [0.70, 0.52, 0.38, 0.28, 0.20, 0.15]; // chain: each dot chases the previous
 
   var wrap = document.createElement('div');
   wrap.className = 'mx-trail';
