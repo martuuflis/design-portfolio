@@ -165,6 +165,9 @@ def transform(doc):
         # Hero load intro.
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/intro.css">\n</head>', 1)
         doc = doc.replace("</body>", '<script src="assets/intro.js" defer></script>\n</body>', 1)
+        # Project cards: per-card entrance + hover.
+        doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/projects.css">\n</head>', 1)
+        doc = doc.replace("</body>", '<script src="assets/projects.js" defer></script>\n</body>', 1)
         doc = doc.replace("</body>", '<script src="assets/stack.js" defer></script>\n</body>', 1)
     return doc
 
