@@ -75,12 +75,14 @@
     if (started) return; started = true;
     void hero.offsetWidth; // commit the start state
     root.classList.add('intro-go'); // final state; the classes stay so it holds
-    // Once everything has landed, hand the photo over to the tilt effect.
-    setTimeout(function () {
-      root.classList.add('intro-done');
-      var photo = hero.querySelector('[data-intro="photo"]');
-      if (photo) tilt(photo);
-    }, (t + 1.9) * 1000);
+    setTimeout(function () { root.classList.add('intro-done'); }, (t + 1.9) * 1000);
+    // Hand the photo over to the tilt as soon as its own reveal has finished (not after
+    // the whole intro), so hovering it early already works.
+    var photo = visible.filter(function (p) { return p.kind === 'photo'; })[0];
+    if (photo) setTimeout(function () {
+      photo.el.classList.add('hp-live');
+      tilt(photo.el);
+    }, ((parseFloat(photo.el.style.getPropertyValue('--d')) || 0) + 1.5) * 1000);
   }
   var ready = img && img.decode ? img.decode().catch(function () {}) : Promise.resolve();
   ready.then(function () { setTimeout(go, 60); });

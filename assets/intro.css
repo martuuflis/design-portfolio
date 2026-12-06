@@ -32,10 +32,10 @@ html.intro .intro-w > span {
 }
 html.intro-go .intro-w > span { transform: none; }
 
-/* Hero photo tilt (see intro.js), once the intro has played: the photo tilts toward
+/* Hero photo tilt (see intro.js), once the photo has been revealed: the photo tilts toward
    the cursor (desktop) or the finger / phone tilt / scroll (mobile), with a soft light
    that follows and a shadow that shifts. */
-html.intro-done .framer-9h7oje [data-intro="photo"] {
+html.intro .framer-9h7oje [data-intro="photo"].hp-live {
   clip-path: none !important;
   transform: var(--tilt, none) !important;
   transition: opacity .7s ease !important;

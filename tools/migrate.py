@@ -169,7 +169,19 @@ def transform(doc):
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/projects.css">\n</head>', 1)
         doc = doc.replace("</body>", '<script src="assets/projects.js" defer></script>\n</body>', 1)
         doc = doc.replace("</body>", '<script src="assets/stack.js" defer></script>\n</body>', 1)
-    return doc
+    return versioned(doc)
+
+
+def versioned(doc):
+    """Add ?v=<content hash> to the hand-written assets, so browsers fetch the new
+    file after a deploy instead of a cached old one."""
+    def add(m):
+        path = os.path.join(OUT, m.group(1))
+        if not os.path.exists(path):
+            return m.group(0)
+        v = hashlib.sha1(open(path, "rb").read()).hexdigest()[:8]
+        return m.group(1) + "?v=" + v + '"'
+    return re.sub(r'(assets/(?:footer|process|stack|testimonials|intro|projects)\.(?:css|js))(?:\?v=\w+)?"', add, doc)
 
 
 urls = set()
