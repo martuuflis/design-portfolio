@@ -73,7 +73,7 @@
       // least ~25% of the width and ~15% of the height; nearer layers a bit further.
       var ux = Math.abs(ox) > 0.25 ? (ox > 0 ? 1 : -1) : (rnd(i, 4) > 0.5 ? 1 : -1);
       var uy = Math.abs(oy) > 0.25 ? (oy > 0 ? 1 : -1) : (rnd(i, 3) > 0.5 ? 1 : -1);
-      var reach = 0.8 + 0.3 * depth[i];
+      var reach = 0.65 + 0.25 * depth[i];
       var dx = ux * (0.25 + 0.22 * Math.abs(ox) + 0.1 * rnd(i, 5)) * vw * reach;
       var dy = uy * (0.15 + 0.2 * rnd(i, 6)) * vh * reach;
       return [dx, dy];
@@ -83,9 +83,9 @@
   var target = 0, cur = 0;
   function measure() {
     var vh = window.innerHeight, r = grid.getBoundingClientRect();
-    // Wait until the section is well on screen: 0 while the grid top is in the lower
-    // ~10% of the screen, 1 once it is ~35% from the top.
-    target = clamp((vh * 0.9 - r.top) / (vh * 0.55));
+    // Starts once the grid is on screen (top in the lower 5%) and takes a long stretch
+    // of scroll to settle (done when its top is ~20% from the top), so it stays smooth.
+    target = clamp((vh * 0.95 - r.top) / (vh * 0.75));
   }
 
   // Pointer parallax (desktop): -1 … 1, smoothed.
@@ -119,7 +119,7 @@
     raf = 0;
     var dt = last ? Math.min(now - last, 100) : 16;
     last = now;
-    var a = 1 - Math.exp(-dt / 140);
+    var a = 1 - Math.exp(-dt / 220);
     cur += (target - cur) * a;
     px += (tpx - px) * a; py += (tpy - py) * a;
     var done = Math.abs(target - cur) < 0.0005 && Math.abs(tpx - px) < 0.002 && Math.abs(tpy - py) < 0.002;
