@@ -38,3 +38,7 @@
   .sk-label { white-space: normal; max-width: 100%; }
   .sk-label, .sk-label p { text-align: center !important; font-size: 12px !important; --framer-font-size: 12px !important; line-height: 1.2 !important; --framer-text-alignment: center !important; }
 }
+
+/* The section takes one full screen (content centred), so the footer stays out of view
+   while the tiles assemble (stack.js finishes exactly when the section fills the screen). */
+#experience.framer-fcnuwj { min-height: 100vh; min-height: 100svh; box-sizing: border-box; justify-content: center !important; }
