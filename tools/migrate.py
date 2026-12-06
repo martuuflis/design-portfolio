@@ -146,6 +146,12 @@ def transform(doc):
     if 'id="process"' in doc:
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/process.css">\n</head>', 1)
         doc = doc.replace("</body>", '<script src="assets/process.js" defer></script>\n</body>', 1)
+        # "My design stack" heading: same h2 preset as "What my teammates say about me".
+        doc = re.sub(
+            r'<p style="--font-selector:R0Y7RE0gTW9uby01MDA=;[^"]*" class="framer-text">My design stack</p>',
+            '<h2 class="framer-text framer-styles-preset-ettx7" data-styles-preset="WGf0PE3EJ" style="--framer-text-alignment:center">My design stack</h2>',
+            doc,
+        )
         # "My design stack": parallax logo grid instead of the ticker.
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/stack.css">\n</head>', 1)
         doc = doc.replace("</body>", '<script src="assets/stack.js" defer></script>\n</body>', 1)
