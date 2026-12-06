@@ -1,0 +1,19 @@
+/* Footer reveal styles (see footer.js) */
+/* Framer froze these at the start of its own scroll animation; reset them so the layout is right without JS. */
+.framer-1dimr08 .framer-o98xo6,
+.framer-1dimr08 .framer-1sl1y4l { transform: none !important; }
+
+.framer-1dimr08 { transform-origin: 50% 100%; will-change: transform; isolation: isolate; }
+.framer-1dimr08 > *:not(.fx-glow) { position: relative; z-index: 1; }
+.fx-glow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; z-index: 0; }
+
+.fx-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.fx-word > span { display: inline-block; transform-origin: 0 100%; will-change: transform; }
+
+.fx-footer .framer-1dimr08 .framer-1sl1y4l { will-change: transform, opacity; }
+.fx-footer .framer-1dnbmn a { display: inline-block; will-change: transform, opacity; }
+
+/* Email: underline that draws in on hover */
+.framer-1dimr08 .framer-1sl1y4l a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .45s cubic-bezier(.22,1,.36,1); text-decoration: none; }
+.framer-1dimr08 .framer-1sl1y4l a:hover,
+.framer-1dimr08 .framer-1sl1y4l a:focus-visible { background-size: 100% 2px; }

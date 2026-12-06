@@ -139,6 +139,9 @@ def transform(doc):
     doc = doc.replace('<link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>', "")
     doc = doc.replace("</head>", APPEAR_CSS + "\n</head>", 1)
     doc = doc.replace("</body>", APPEAR_JS + "\n</body>", 1)
+    # Footer reveal animation (hand-written, lives in assets/).
+    doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/footer.css">\n</head>', 1)
+    doc = doc.replace("</body>", '<script src="assets/footer.js" defer></script>\n</body>', 1)
     return doc
 
 
