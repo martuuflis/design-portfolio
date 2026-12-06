@@ -18,18 +18,58 @@
 
   document.body.appendChild(wrap);
 
+  // click burst — 8 rays radiating from center (SVG 36×36, center 18,18)
+  var burst = document.createElement('div');
+  burst.className = 'mx-burst';
+  burst.setAttribute('aria-hidden', 'true');
+  burst.innerHTML = '<svg viewBox="0 0 36 36"><g>' +
+    '<line x1="24" y1="18" x2="34" y2="18"/>' +
+    '<line x1="22.2" y1="22.2" x2="29.3" y2="29.3"/>' +
+    '<line x1="18" y1="24" x2="18" y2="34"/>' +
+    '<line x1="13.8" y1="22.2" x2="6.7" y2="29.3"/>' +
+    '<line x1="12" y1="18" x2="2" y2="18"/>' +
+    '<line x1="13.8" y1="13.8" x2="6.7" y2="6.7"/>' +
+    '<line x1="18" y1="12" x2="18" y2="2"/>' +
+    '<line x1="22.2" y1="13.8" x2="29.3" y2="6.7"/>' +
+    '</g></svg>';
+  var burstSvgG = burst.querySelector('g');
+  // style lines
+  var lines = burst.querySelectorAll('line');
+  lines.forEach(function (l) {
+    l.style.stroke = 'rgb(137,74,201)';
+    l.style.strokeWidth = '2.5';
+    l.style.strokeLinecap = 'round';
+  });
+  document.body.appendChild(burst);
+
   var mx = -999, my = -999, active = false;
 
   document.addEventListener('mousemove', function (e) {
     mx = e.clientX;
     my = e.clientY;
+    burst.style.setProperty('--bx', mx + 'px');
+    burst.style.setProperty('--by', my + 'px');
     if (!active) {
       active = true;
       dots.forEach(function (d) { d.x = mx; d.y = my; });
     }
   });
 
-  document.addEventListener('mouseleave', function () { active = false; });
+  document.addEventListener('mousedown', function () {
+    wrap.classList.add('is-down');
+    burst.classList.add('is-on');
+  });
+
+  document.addEventListener('mouseup', function () {
+    wrap.classList.remove('is-down');
+    burst.classList.remove('is-on');
+  });
+
+  document.addEventListener('mouseleave', function () {
+    active = false;
+    wrap.classList.remove('is-down');
+    burst.classList.remove('is-on');
+  });
 
   var lastT = 0;
   (function loop(t) {
