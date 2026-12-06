@@ -4,7 +4,7 @@
 
   var N = 6;
   var HALF = [6, 5.25, 4.5, 3.75, 3, 2.25]; // half of each dot's size for centering
-  var LERP = [0.84, 0.72, 0.60, 0.50, 0.42, 0.34]; // chain: each dot chases the previous
+  var LERP = [0.70, 0.60, 0.50, 0.42, 0.35, 0.28]; // chain: each dot chases the previous
 
   var wrap = document.createElement('div');
   wrap.className = 'mx-trail';
