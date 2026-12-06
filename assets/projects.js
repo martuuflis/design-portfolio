@@ -42,6 +42,15 @@
   // Stacked deck: the cards are sticky (each one sticks a bit lower than the last).
   // As the next card slides up over a card, that card sinks back: it shrinks, tilts
   // away and fans out slightly, alternating sides.
+  // Simpler motion when the stacked mobile card layout shows, or on touch devices
+  // (the 3D tilt + fan looked odd with fast touch scrolling).
+  var coarse = window.matchMedia('(pointer: coarse)');
+  function simple() {
+    var mobile = cards.some(function (c) { return c.getClientRects().length && c.classList.contains('framer-v-nhbdx1'); });
+    var on = mobile || coarse.matches;
+    work.classList.toggle('pc-simple', on);
+    return on;
+  }
   function visibleHolders() { // the visible layout variant can change on resize
     return cards.filter(function (c) { return c.getClientRects().length; }).map(function (c) {
       // The sticky Framer "-container" box (some cards sit in a layout-only wrapper first).
@@ -50,7 +59,7 @@
     });
   }
   function deck() {
-    var vh = window.innerHeight, holders = visibleHolders();
+    var vh = window.innerHeight, holders = visibleHolders(), isSimple = simple();
     var cover = holders.map(function (h) {
       // 0 while this card is still below the screen bottom, 1 once it reaches its sticky spot.
       var r = h.getBoundingClientRect(), stick = parseFloat(getComputedStyle(h).top) || 0;
@@ -62,6 +71,11 @@
       for (var j = i + 1; j < holders.length; j++) depth += cover[j];
       if (depth < 0.001) { h.style.transform = ''; return; }
       var side = i % 2 ? 1 : -1;
+      if (isSimple) { // just a gentle shrink
+        h.style.transformOrigin = '50% 0';
+        h.style.transform = 'scale(' + (1 - Math.min(depth, 3) * 0.04).toFixed(4) + ')';
+        return;
+      }
       h.style.transformOrigin = '50% 0';
       h.style.transform = 'perspective(1400px) rotateX(' + (Math.min(depth, 2) * 4).toFixed(2) + 'deg) scale(' + (1 - Math.min(depth, 3) * 0.05).toFixed(4) + ') rotate(' + (side * Math.min(depth, 1) * 1.2).toFixed(2) + 'deg)';
     });
@@ -85,6 +99,9 @@
         setTimeout(function () { card.classList.add('pc-done'); }, 1800);
       }
     });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+  }, simple()
+    // Start as soon as a card enters, so the entrance is done before it sticks.
+    ? { rootMargin: '0px', threshold: 0 }
+    : { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
   cards.forEach(function (c) { io.observe(c); });
 })();
