@@ -55,3 +55,13 @@
 #work a.pc-card.framer-v-5ia2ka .framer-lxyo5u { align-self: stretch !important; height: auto !important; justify-content: flex-start !important; }
 #work a.pc-card.framer-v-5ia2ka .pc-media { height: auto !important; min-height: 100%; }
 #work a.pc-card.framer-v-5ia2ka .pc-media img { object-fit: cover !important; }
+
+/* Mobile layout / touch devices (#work.pc-simple, set by projects.js): a simpler,
+   quicker entrance; the 3D tip-up looked odd with fast touch scrolling into the
+   sticky stack. */
+.pc-simple.pc-anim .pc-card:not(.pc-in) { transform: translateY(40px); }
+.pc-simple.pc-anim .pc-card { transition: opacity .5s ease, transform .7s cubic-bezier(.16, 1, .3, 1); }
+.pc-simple.pc-anim .pc-card:not(.pc-in) .pc-media { clip-path: none; }
+.pc-simple.pc-anim .pc-card:not(.pc-in) .pc-media > div { transform: scale(1.1); }
+.pc-simple.pc-anim .pc-card.pc-in:not(.pc-done) .pc-media > div { transition: transform 1s cubic-bezier(.16, 1, .3, 1); }
+.pc-simple.pc-anim .pc-card:not(.pc-in) .pc-line { transform: translateY(14px); }
