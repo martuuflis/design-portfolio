@@ -4,7 +4,7 @@
 
   var N = 6;
   var HALF = [6, 5.25, 4.5, 3.75, 3, 2.25]; // half of each dot's size for centering
-  var RATE = 15; // exponential rate — lower = more spread between dots
+  var RATE = 30; // exponential rate — same for all dots, matching worksruthi
 
   var wrap = document.createElement('div');
   wrap.className = 'mx-trail';
@@ -24,14 +24,14 @@
   burst.className = 'mx-burst';
   burst.setAttribute('aria-hidden', 'true');
   burst.innerHTML = '<svg viewBox="0 0 36 36"><g>' +
-    '<line x1="24" y1="18" x2="34" y2="18"/>' +
-    '<line x1="22.2" y1="22.2" x2="29.3" y2="29.3"/>' +
-    '<line x1="18" y1="24" x2="18" y2="34"/>' +
-    '<line x1="13.8" y1="22.2" x2="6.7" y2="29.3"/>' +
-    '<line x1="12" y1="18" x2="2" y2="18"/>' +
-    '<line x1="13.8" y1="13.8" x2="6.7" y2="6.7"/>' +
-    '<line x1="18" y1="12" x2="18" y2="2"/>' +
-    '<line x1="22.2" y1="13.8" x2="29.3" y2="6.7"/>' +
+    '<line x1="28" y1="18" x2="34" y2="18"/>' +
+    '<line x1="25.1" y1="25.1" x2="29.3" y2="29.3"/>' +
+    '<line x1="18" y1="28" x2="18" y2="34"/>' +
+    '<line x1="10.9" y1="25.1" x2="6.7" y2="29.3"/>' +
+    '<line x1="8" y1="18" x2="2" y2="18"/>' +
+    '<line x1="10.9" y1="10.9" x2="6.7" y2="6.7"/>' +
+    '<line x1="18" y1="8" x2="18" y2="2"/>' +
+    '<line x1="25.1" y1="10.9" x2="29.3" y2="6.7"/>' +
     '</g></svg>';
   var burstSvgG = burst.querySelector('g');
   // style lines
