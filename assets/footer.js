@@ -49,8 +49,12 @@
     var glow = document.createElement('div');
     glow.className = 'fx-glow';
     card.insertBefore(glow, card.firstChild);
+    // Outer Framer container of the footer, and the section right above it.
+    var wrap = card.closest('[class*="-container"]') || root;
+    var prev = wrap.previousElementSibling;
     var it = {
-      card: card, root: root,
+      card: card, root: root, wrap: wrap, prev: prev, shift: 0, par: false,
+      headingWrap: headingWrap,
       words: heading ? splitWords(heading) : [],
       email: emailWrap,
       links: social ? [].slice.call(social.querySelectorAll('a')) : [],
@@ -67,12 +71,30 @@
     return it;
   });
 
+  // Desktop: parallax. The footer slides out from under the section above, moving
+  // slower than the page, with its content in layers that settle at different speeds.
+  // No scaling, so nothing behind it shows at the edges.
+  var desktopMQ = window.matchMedia('(min-width: 960px)');
+
   function render(it) {
     var p = it.cur;
-    var s = 0.94 + 0.06 * seg(p, 0, 0.6);
     var radius = 32 + 48 * (1 - seg(p, 0, 0.6));
-    it.card.style.transform = 'scale(' + s.toFixed(4) + ')';
     it.card.style.borderTopLeftRadius = it.card.style.borderTopRightRadius = radius.toFixed(1) + 'px';
+    if (desktopMQ.matches && it.par) {
+      var e = 1 - clamp(p / 0.85); // 1 when it starts showing, 0 (in place) a bit before the end
+      // Footer lags behind the scroll: up to 45% of a screen tucked under the section above.
+      it.shift = -e * window.innerHeight * 0.45;
+      it.wrap.style.transform = 'translate3d(0,' + it.shift.toFixed(1) + 'px,0)';
+      it.card.style.transform = '';
+      // Deeper layers lag more: heading block, then email (extra drift on top of their reveals).
+      if (it.headingWrap) it.headingWrap.style.transform = 'translate3d(0,' + (e * 90).toFixed(1) + 'px,0)';
+    } else {
+      it.shift = 0;
+      it.wrap.style.transform = '';
+      if (it.headingWrap) it.headingWrap.style.transform = '';
+      var s = 0.94 + 0.06 * seg(p, 0, 0.6);
+      it.card.style.transform = 'scale(' + s.toFixed(4) + ')';
+    }
     it.words.forEach(function (w, i) {
       var t = seg(p, 0.2 + i * 0.09, 0.4);
       w.style.transform = 'translate3d(0,' + ((1 - t) * 110).toFixed(2) + '%,0) rotate(' + ((1 - t) * 6).toFixed(2) + 'deg)';
@@ -80,12 +102,14 @@
     if (it.email) {
       var te = seg(p, 0.5, 0.4);
       it.email.style.opacity = te.toFixed(3);
-      it.email.style.transform = 'translate3d(0,' + ((1 - te) * 28).toFixed(2) + 'px,0)';
+      var drift = desktopMQ.matches && it.par ? (1 - p) * 140 : 0;
+      it.email.style.transform = 'translate3d(0,' + ((1 - te) * 28 + drift).toFixed(2) + 'px,0)';
     }
     it.links.forEach(function (a, i) {
       var tl = seg(p, 0.55 + i * 0.07, 0.3);
       a.style.opacity = tl.toFixed(3);
-      a.style.transform = 'translate3d(0,' + ((1 - tl) * 16).toFixed(2) + 'px,0)';
+      var drift = desktopMQ.matches && it.par ? (1 - p) * 60 : 0;
+      a.style.transform = 'translate3d(0,' + ((1 - tl) * 16 + drift).toFixed(2) + 'px,0)';
     });
     it.glow.style.opacity = (it.gOn * 0.9).toFixed(3);
     it.glow.style.background = 'radial-gradient(520px circle at ' + it.gx.toFixed(2) + '% ' + it.gy.toFixed(2) + '%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%)';
@@ -97,12 +121,13 @@
     items.forEach(function (it) {
       if (!it.card.offsetParent) return; // hidden breakpoint variant
       var r = it.card.getBoundingClientRect();
+      var top = r.top - it.shift; // ignore the parallax offset
       // Where the card's top sits when the page is scrolled all the way down.
-      var topAtEnd = r.top - (maxScroll - window.scrollY);
+      var topAtEnd = top - (maxScroll - window.scrollY);
       // 0 when the card's top reaches the bottom of the screen; 1 after ~85% of a screen,
       // or at the very bottom of the page if that comes first, so it always finishes.
       var distance = Math.max(1, Math.min(vh * 0.85, vh - topAtEnd));
-      it.target = clamp((vh - r.top) / distance);
+      it.target = clamp((vh - top) / distance);
     });
   }
 
@@ -136,6 +161,18 @@
     return;
   }
   document.documentElement.classList.add('fx-footer');
+  items.forEach(function (it) {
+    if (!it.prev) return;
+    // Parallax only where the section above is opaque (the footer tucks under it).
+    var bg = getComputedStyle(it.prev).backgroundColor;
+    if (!bg || bg === 'transparent' || /,\s*0\)$/.test(bg)) return;
+    it.par = true;
+    it.wrap.classList.add('fx-par');
+    it.prev.classList.add('fx-above');
+    // Behind the footer's rounded top corners, show that section's colour (not the
+    // white page), so the corners blend in.
+    it.wrap.style.setProperty('--fx-under', bg);
+  });
   measure();
   items.forEach(function (it) { it.cur = it.target; render(it); });
   window.addEventListener('scroll', function () { measure(); kick(); }, { passive: true });

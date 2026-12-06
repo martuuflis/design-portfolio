@@ -18,3 +18,11 @@
 .framer-1dimr08 .framer-1sl1y4l a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .45s cubic-bezier(.22,1,.36,1); text-decoration: none; }
 .framer-1dimr08 .framer-1sl1y4l a:hover,
 .framer-1dimr08 .framer-1sl1y4l a:focus-visible { background-size: 100% 2px; }
+
+/* Desktop parallax (see footer.js): the footer slides out from under the section above. */
+@media (min-width: 960px) {
+  .fx-footer .fx-above { position: relative; z-index: 2; }
+  .fx-footer .fx-par { position: relative; z-index: 1; will-change: transform; background: var(--fx-under, transparent); }
+  .fx-footer .fx-par .framer-1dimr08 { transform: none !important; } /* no scaling: nothing shows at the edges */
+  .fx-footer .framer-1dimr08 .framer-o98xo6 { will-change: transform; }
+}
