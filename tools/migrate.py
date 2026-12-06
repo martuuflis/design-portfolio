@@ -154,6 +154,7 @@ def transform(doc):
         )
         # "My design stack": parallax logo grid instead of the ticker.
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/stack.css">\n</head>', 1)
+        doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/testimonials.css">\n</head>', 1)
         doc = doc.replace("</body>", '<script src="assets/stack.js" defer></script>\n</body>', 1)
     return doc
 

@@ -1,0 +1,4 @@
+/* "What my teammates say about me": softer card divider. The Framer lavender
+   (#d3bceb) was too bright on the white cards; use a tint one step darker than the
+   page background so the divider belongs to the card palette. */
+#testemonials .framer-tj1ktc { background-color: #e8e4ee !important; }
