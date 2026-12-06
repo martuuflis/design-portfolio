@@ -4,7 +4,7 @@
 
   var N = 6;
   var HALF = [6, 5.25, 4.5, 3.75, 3, 2.25]; // half of each dot's size for centering
-  var RATE = 30; // exponential rate — same for all dots, matching worksruthi
+  var RATE = 15; // exponential rate — lower = more spread between dots
 
   var wrap = document.createElement('div');
   wrap.className = 'mx-trail';
