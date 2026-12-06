@@ -31,18 +31,23 @@
 
   document.addEventListener('mouseleave', function () { active = false; });
 
-  (function loop() {
+  var lastT = 0;
+  (function loop(t) {
+    var dt = lastT ? Math.min(t - lastT, 50) : 16.67;
+    lastT = t;
     if (active) {
       for (var i = 0; i < N; i++) {
+        // frame-rate independent lerp: same feel at 60 Hz and 120 Hz
+        var f = 1 - Math.pow(1 - LERP[i], dt / 16.67);
         var tx = i === 0 ? mx : dots[i - 1].x;
         var ty = i === 0 ? my : dots[i - 1].y;
-        dots[i].x += (tx - dots[i].x) * LERP[i];
-        dots[i].y += (ty - dots[i].y) * LERP[i];
+        dots[i].x += (tx - dots[i].x) * f;
+        dots[i].y += (ty - dots[i].y) * f;
         dots[i].el.style.transform = 'translate3d(' +
           (dots[i].x - HALF[i]).toFixed(2) + 'px,' +
           (dots[i].y - HALF[i]).toFixed(2) + 'px,0)';
       }
     }
     requestAnimationFrame(loop);
-  }());
+  }(0));
 }());
