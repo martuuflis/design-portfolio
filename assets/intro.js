@@ -112,9 +112,12 @@
       ty = clampS(((cy - r.top) / r.height) * 2 - 1);
     }
 
-    var raf = 0, last = 0;
+    var raf = 0, tmr = 0, last = 0;
     function frame(now) {
-      raf = 0;
+      if (raf) cancelAnimationFrame(raf);
+      if (tmr) clearTimeout(tmr);
+      raf = tmr = 0;
+      now = now || performance.now();
       var dt = last ? Math.min(now - last, 100) : 16; last = now;
       var a = 1 - Math.exp(-dt / 140);
       x += (tx - x) * a; y += (ty - y) * a; g += (tg - g) * a; sc += (tsc - sc) * a;
@@ -125,9 +128,15 @@
       sheen.style.setProperty('--my', ((y + 1) * 50).toFixed(1) + '%');
       sheen.style.setProperty('--glow', g.toFixed(3));
       var moving = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tg - g) + Math.abs(tsc - sc) > 0.002;
-      if (moving) raf = requestAnimationFrame(frame); else last = 0;
+      if (moving) kick(); else last = 0;
     }
-    function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+    // Some browsers pause requestAnimationFrame until the page gets focus (it then
+    // only reacted after a click): a timer fallback keeps it moving either way.
+    function kick() {
+      if (raf || tmr) return;
+      raf = requestAnimationFrame(frame);
+      tmr = setTimeout(function () { frame(); }, 34);
+    }
 
     if (fine) {
       // Listen on the window (not just the photo), so it reacts to wherever the cursor is.
