@@ -113,21 +113,29 @@
     window.scrollTo({ top: top + (run * i) / (N - 1) + 1, behavior: reduce ? 'auto' : 'smooth' });
   }
 
+  var narrowMQ = window.matchMedia('(max-width: 959.98px)');
+
   function render(p) {
+    var narrow = narrowMQ.matches; // deck above the text (tablet / mobile)
     for (var i = 0; i < N; i++) {
       var d = p - i, c = cards[i], s;
+      var alt = i % 2 ? 1 : -1;
       if (d >= 0) {
-        // Leaving: flick off to the side with a tilt (alternating direction).
-        var dir = i % 2 ? 1 : -1;
+        // Leaving: flick off with a tilt. On desktop always to the right, away from the
+        // text column; on narrow screens alternate left/right (nothing beside the deck).
+        var dir = narrow ? alt : 1;
         var dd = Math.min(d, 1), e = dd * dd * (3 - 2 * dd); // smoothstep
-        var x = dir * 115 * e, y = -12 * e, rot = dir * 16 * e, sc = 1 - 0.04 * e;
-        c.style.opacity = clamp(1 - (d - 0.55) / 0.35, 0, 1).toFixed(3);
+        var x = dir * (narrow ? 115 : 80) * e, y = -12 * e, rot = alt * 14 * e, sc = 1 - 0.04 * e;
+        c.style.opacity = clamp(1 - (d - 0.35) / 0.4, 0, 1).toFixed(3);
         s = 'translate3d(' + x.toFixed(2) + '%,' + y.toFixed(2) + '%,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
       } else {
         // Waiting in the stack: further back = smaller, lower, slightly fanned.
-        var k = -d, fan = (i % 2 ? 1 : -1) * Math.min(k, 2) * 2.5;
-        c.style.opacity = clamp(3 - k, 0, 1).toFixed(3);
-        s = 'translate3d(0,' + (Math.min(k, 3) * 5).toFixed(2) + '%,0) rotate(' + fan.toFixed(2) + 'deg) scale(' + (1 - Math.min(k, 3) * 0.06).toFixed(4) + ')';
+        // Tighter on narrow screens so the stack stays inside the deck, clear of the text.
+        var k = Math.min(-d, 3);
+        var stepY = narrow ? 3.5 : 5, stepRot = narrow ? 1 : 2.5;
+        var fan = alt * Math.min(k, 2) * stepRot;
+        c.style.opacity = clamp(2.6 - k, 0, 1).toFixed(3);
+        s = 'translate3d(0,' + (k * stepY).toFixed(2) + '%,0) rotate(' + fan.toFixed(2) + 'deg) scale(' + (1 - k * 0.06).toFixed(4) + ')';
       }
       if (reduce) { s = 'none'; c.style.opacity = Math.round(p) === i ? '1' : '0'; }
       c.style.transform = s;

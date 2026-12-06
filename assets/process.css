@@ -14,8 +14,10 @@
 
 /* Deck of cards */
 .mx-deck { position: relative; width: min(100%, 460px); aspect-ratio: 11 / 10; justify-self: center; }
+/* Cards leave room at the bottom of the deck for the stack peeking out behind them,
+   so it never spills onto the text. */
 .mx-card {
-  position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: #eceaf1;
+  position: absolute; inset: 0 0 var(--mx-peek, 9%) 0; border-radius: 16px; overflow: hidden; background: #eceaf1;
   box-shadow: 0 18px 40px -18px rgba(35, 20, 60, .35), 0 2px 6px rgba(35, 20, 60, .08);
   transform-origin: 50% 90%; will-change: transform, opacity;
 }
@@ -50,7 +52,7 @@
   .mx { height: calc(100svh + 4 * 75svh); }
   .mx-pin { height: 100svh; align-items: stretch; padding: 72px 0 24px; box-sizing: border-box; }
   .mx-grid { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 28px; align-items: stretch; }
-  .mx-deck { grid-column: 1; grid-row: 1; width: min(100%, 520px); aspect-ratio: auto; height: 100%; max-height: 48svh; align-self: center; }
+  .mx-deck { grid-column: 1; grid-row: 1; width: min(100%, 520px); aspect-ratio: auto; height: 100%; max-height: 48svh; align-self: center; --mx-peek: 11%; }
   .mx-copy { grid-column: 1; grid-row: 2; }
   .mx-progress { margin-top: 20px; }
 }
