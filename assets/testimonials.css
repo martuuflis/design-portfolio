@@ -41,4 +41,4 @@
   background: linear-gradient(135deg, #efe6fa, #e2d3f4);
   box-shadow: inset 0 0 0 1px rgba(112, 52, 172, .12);
 }
-#testemonials .framer-1rnltkk { align-items: center !important; gap: 14px !important; }
+#testemonials .framer-1rnltkk { align-items: flex-start !important; gap: 14px !important; } /* avatar top-aligned with the name */
