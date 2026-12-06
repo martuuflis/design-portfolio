@@ -142,6 +142,10 @@ def transform(doc):
     # Footer reveal animation (hand-written, lives in assets/).
     doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/footer.css">\n</head>', 1)
     doc = doc.replace("</body>", '<script src="assets/footer.js" defer></script>\n</body>', 1)
+    # Sticky step images in "My design methodology" (home page only).
+    if 'id="process"' in doc:
+        doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/process.css">\n</head>', 1)
+        doc = doc.replace("</body>", '<script src="assets/process.js" defer></script>\n</body>', 1)
     return doc
 
 

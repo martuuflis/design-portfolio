@@ -1,0 +1,11 @@
+/* Sticky step images in "My design methodology" (see process.js) */
+#process .framer-1q7lb7l .framer-1be85w1 { overflow: hidden; }
+#process .px-layer {
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1);
+}
+#process .px-layer.is-active { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  #process .px-layer { transform: none; transition: opacity .2s linear; }
+}
