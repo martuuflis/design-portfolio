@@ -152,9 +152,16 @@ def transform(doc):
             '<h2 class="framer-text framer-styles-preset-ettx7" data-styles-preset="WGf0PE3EJ" style="--framer-text-alignment:center">My design stack</h2>',
             doc,
         )
+        # Testimonials copy edits.
+        doc = doc.replace("Worked together at Tekman &amp; Mundimoto", "Worked together at Tekman")
+        for full, short in {"Jordi Pellat Massó": "Jordi Pellat", "Joan Vilà Cunyat": "Joan Vilà",
+                            "Manuel Gijón Agudo": "Manuel Gijón", "Miguel Herrranz Castro": "Miguel Herranz",
+                            "Miguel March Piris": "Miguel March"}.items():
+            doc = doc.replace(">" + full + "<", ">" + short + "<")  # first surname only
         # "My design stack": parallax logo grid instead of the ticker.
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/stack.css">\n</head>', 1)
         doc = doc.replace("</head>", '<link rel="stylesheet" href="assets/testimonials.css">\n</head>', 1)
+        doc = doc.replace("</body>", '<script src="assets/testimonials.js" defer></script>\n</body>', 1)
         doc = doc.replace("</body>", '<script src="assets/stack.js" defer></script>\n</body>', 1)
     return doc
 
