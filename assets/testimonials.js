@@ -38,12 +38,13 @@
     track.scrollLeft = 0;
     dist = Math.max(0, track.scrollWidth - track.clientWidth);
     var h = section.offsetHeight;
-    // Sticky offset: centre the whole section if it fits, else centre the card row.
+    // Sticky offset: centre the whole section if it fits. If it doesn't, keep the
+    // heading on screen (just below the top) and let the bottom padding go first.
     var top;
     if (h <= vh) top = (vh - h) / 2;
     else {
-      var rowMid = track.offsetTop + track.offsetHeight / 2;
-      top = Math.min(0, Math.max(vh - h, vh / 2 - rowMid));
+      var head = section.firstElementChild ? section.firstElementChild.offsetTop : 0;
+      top = Math.min(0, Math.max(vh - h, 12 - head));
     }
     section.style.top = Math.round(top) + 'px';
     // Plus a short rest after the last card arrives before the page moves on.
