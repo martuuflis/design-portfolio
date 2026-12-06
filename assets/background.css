@@ -1,0 +1,14 @@
+html body,
+[data-framer-root] {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.07) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  background-attachment: fixed !important;
+}
+
+/* Projects section: strip solid bg so the root grid shows through */
+#work,
+#work [data-framer-name="container"] {
+  background-color: transparent !important;
+}
