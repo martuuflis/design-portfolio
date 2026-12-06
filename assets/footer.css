@@ -1,7 +1,8 @@
 /* Footer reveal styles (see footer.js) */
 /* Framer froze these at the start of its own scroll animation; reset them so the layout is right without JS. */
 .framer-1dimr08 .framer-o98xo6,
-.framer-1dimr08 .framer-1sl1y4l { transform: none !important; }
+.framer-1dimr08 .framer-1sl1y4l,
+.framer-1dnbmn .framer-1ch04ot { transform: none !important; }
 
 .framer-1dimr08 { transform-origin: 50% 100%; will-change: transform; isolation: isolate; }
 .framer-1dimr08 > *:not(.fx-glow) { position: relative; z-index: 1; }
