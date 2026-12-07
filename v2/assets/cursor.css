@@ -1,0 +1,93 @@
+/* Custom cursor trail – desktop/fine-pointer only */
+@media (pointer: fine) {
+  html, html * { cursor: none !important; }
+}
+
+.mx-trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+  overflow: visible;
+  will-change: transform;
+}
+
+.mx-trail-dot {
+  position: absolute;
+  top: 0; left: 0;
+  border-radius: 50%;
+  background: rgb(137, 74, 201);
+  transition: opacity 0.18s ease-in-out;
+}
+.mx-trail-dot:nth-child(1) { width: 12px;  height: 12px;  opacity: 0.85; }
+.mx-trail-dot:nth-child(2) { width: 10.5px; height: 10.5px; opacity: 0.74; }
+.mx-trail-dot:nth-child(3) { width: 9px;   height: 9px;   opacity: 0.63; }
+.mx-trail-dot:nth-child(4) { width: 7.5px; height: 7.5px; opacity: 0.52; }
+.mx-trail-dot:nth-child(5) { width: 6px;   height: 6px;   opacity: 0.41; }
+.mx-trail-dot:nth-child(6) { width: 4.5px; height: 4.5px; opacity: 0.30; }
+
+/* hide trail when hovering interactive elements */
+.mx-trail.is-hover .mx-trail-dot {
+  opacity: 0;
+  transition: opacity 0.15s ease-in-out;
+}
+
+/* on press: dots fade out while JS collapses them toward cursor */
+.mx-trail.is-down .mx-trail-dot {
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+/* hover ring — shown on interactive elements */
+.mx-hring {
+  position: fixed;
+  left: 0; top: 0;
+  width: 37px; height: 37px;
+  margin: -18.5px 0 0 -18.5px;
+  pointer-events: none;
+  translate: var(--bx, -300px) var(--by, -300px);
+  scale: 0;
+  transition: scale 0.1s ease-in; /* hover-out */
+  z-index: 2147483001;
+}
+.mx-hring.is-on {
+  scale: 1;
+  transition: scale 0.196s ease-out; /* hover-in */
+}
+/* ring collapses on click */
+.mx-hring.is-click {
+  scale: 0;
+  transition: scale 0.1s ease-in;
+}
+.mx-hring svg { display: block; width: 100%; height: 100%; }
+
+
+/* click burst — appears as ring+dots disappear */
+.mx-burst {
+  position: fixed;
+  left: 0; top: 0;
+  width: 36px; height: 36px;
+  margin: -18px 0 0 -18px;
+  pointer-events: none;
+  translate: var(--bx, -300px) var(--by, -300px);
+  opacity: 0;
+  scale: 0;
+  transition: opacity 0.12s ease, scale 0.14s ease;
+  z-index: 2147483001;
+}
+.mx-burst.is-on {
+  opacity: 0.85;
+  scale: 1;
+}
+/* fade out slightly slower than fade in */
+.mx-burst:not(.is-on) {
+  transition: opacity 0.2s ease, scale 0.2s ease;
+}
+.mx-burst svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mx-burst g {
+  rotate: -35deg;
+  transform-origin: 18px 18px;
+  transform-box: fill-box;
+  transition: rotate 0.22s ease;
+}
+.mx-burst.is-on g { rotate: 0deg; }

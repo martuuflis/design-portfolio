@@ -1,0 +1,61 @@
+/* "What my teammates say about me" cards (see testimonials.js for the avatars) */
+
+/* Room for the card shadows inside the horizontal scroller (it clips vertically). */
+#testemonials { padding-top: 24px !important; padding-bottom: 44px !important; margin-top: -24px !important; margin-bottom: -28px !important; }
+
+/* Cards grow with their content (the quote mark adds height) and share the row's
+   height, instead of Framer's fixed 376/440px boxes that let long quotes overflow. */
+#testemonials { align-items: stretch !important; }
+#testemonials > .ssr-variant > [class*="-container"] { height: auto !important; display: flex; }
+#testemonials .framer-wjqy97 { height: auto !important; flex: 1; }
+#testemonials .framer-hotv3n, #testemonials .framer-74ax2i { flex: 1 0 auto !important; height: auto !important; }
+
+/* Card: soft layered shadow + hairline border instead of a flat white block */
+#testemonials .framer-wjqy97 {
+  position: relative;
+  border-radius: 20px !important;
+  box-shadow:
+    0 0 0 1px rgba(35, 20, 60, .06),
+    0 1px 2px rgba(35, 20, 60, .04),
+    0 12px 32px -12px rgba(35, 20, 60, .14);
+}
+
+/* Big quote mark above the quote */
+#testemonials .framer-hotv3n::before {
+  content: "\201C";
+  display: block; height: 30px; margin-bottom: 2px;
+  font-family: "Space Grotesk", "Space Grotesk Placeholder", sans-serif;
+  font-size: 72px; font-weight: 700; line-height: 1;
+  color: rgb(112, 52, 172);
+}
+
+/* Divider: softer tint, one step darker than the page background */
+#testemonials .framer-tj1ktc { background-color: #ece8f2 !important; height: 1px !important; }
+
+/* Avatar with initials, next to the name */
+#testemonials .tm-avatar {
+  flex: none; width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Space Grotesk", "Space Grotesk Placeholder", sans-serif;
+  font-size: 15px; font-weight: 700; letter-spacing: .01em; color: rgb(112, 52, 172);
+  background: linear-gradient(135deg, #efe6fa, #e2d3f4);
+  box-shadow: inset 0 0 0 1px rgba(112, 52, 172, .12);
+}
+#testemonials .framer-1rnltkk { align-items: flex-start !important; gap: 14px !important; } /* avatar top-aligned with the name */
+
+/* Pinned horizontal track (see testimonials.js) */
+.tm-pinned .framer-1cyuyvf { overflow: clip !important; } /* hidden would break sticky */
+.tm-pin { position: relative; width: 100%; flex: none; }
+.tm-pin > .framer-1buz3he { position: sticky !important; }
+.tm-pinned #testemonials { overflow-x: hidden !important; scroll-behavior: auto !important; } /* driven by page scroll */
+
+/* Phones: heading + cards must fit one screen while the section is pinned
+   (it was ~920px tall, so the heading's first line ended up above the screen). */
+@media (max-width: 599.98px) {
+  .tm-pinned .framer-1buz3he { padding-top: 36px !important; padding-bottom: 24px !important; gap: 24px !important; }
+  #testemonials { padding-top: 16px !important; padding-bottom: 32px !important; margin-top: -16px !important; margin-bottom: -20px !important; }
+  #testemonials .framer-wjqy97 { padding: 20px !important; gap: 18px !important; }
+  #testemonials .framer-hotv3n { gap: 10px !important; }
+  #testemonials .framer-hotv3n::before { font-size: 56px; height: 22px; margin-bottom: 0; }
+  #testemonials .framer-74ax2i p { font-size: 16px !important; --framer-font-size: 16px !important; line-height: 1.5 !important; --framer-line-height: 1.5 !important; }
+}

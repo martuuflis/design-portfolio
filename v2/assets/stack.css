@@ -1,0 +1,44 @@
+/* "My design stack" grid (see stack.js) */
+.sk-ready .framer-10445oo-container,
+.sk-ready .framer-17lu4tm { display: none !important; }
+/* Scattered tiles may fly outside the section while assembling */
+.framer-1sv6mr3.sk-ready { overflow: visible !important; }
+
+.sk-grid {
+  list-style: none; margin: 40px auto 0; padding: 0 16px; box-sizing: border-box;
+  width: 100%; max-width: 800px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 120px)); justify-content: center;
+  gap: 32px clamp(12px, 3vw, 40px);
+}
+.sk-item { min-width: 0; }
+.sk-inner { position: relative; will-change: transform, opacity, filter; transform-origin: 50% 50%; }
+
+/* Every cloned Framer tile gets the same box: square tile, centred logo, label below */
+.sk-card {
+  width: 100% !important; height: auto !important; position: relative !important;
+  display: flex !important; flex-direction: column; align-items: center; gap: 12px;
+}
+.sk-tile {
+  width: 100% !important; height: auto !important; aspect-ratio: 1; position: relative !important;
+  display: flex !important; align-items: center; justify-content: center; padding: 0 !important;
+  border-radius: 28% !important;
+}
+.sk-logo { position: relative !important; inset: auto !important; width: 50% !important; height: 50% !important; flex: none !important; }
+.sk-logo img { object-fit: contain !important; }
+.sk-label { width: auto !important; height: auto !important; position: relative !important; inset: auto !important; white-space: nowrap; }
+
+@media (max-width: 599.98px) {
+  .sk-grid { gap: 20px 10px; margin-top: 28px; grid-template-columns: repeat(5, minmax(0, 88px)); }
+  .sk-card { gap: 8px; }
+  .sk-label, .sk-label p { font-size: 13px !important; --framer-font-size: 13px !important; }
+}
+@media (max-width: 419.98px) {
+  /* very narrow phones: still 2 rows of 5, long names wrap */
+  .sk-grid { gap: 16px 8px; padding: 0 12px; }
+  .sk-label { white-space: normal; max-width: 100%; }
+  .sk-label, .sk-label p { text-align: center !important; font-size: 12px !important; --framer-font-size: 12px !important; line-height: 1.2 !important; --framer-text-alignment: center !important; }
+}
+
+/* The section takes one full screen (content centred), so the footer stays out of view
+   while the tiles assemble (stack.js finishes exactly when the section fills the screen). */
+#experience.framer-fcnuwj { min-height: 100vh; min-height: 100svh; box-sizing: border-box; justify-content: center !important; }
