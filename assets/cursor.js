@@ -86,7 +86,7 @@
     var f = 1 - Math.exp(-rate * dt);
     // scale: fast collapse toward 0 on click, slower return
     var targetScale = isDown ? 0 : 1;
-    var sf = 1 - Math.exp(-(isDown ? 25 : 8) * dt);
+    var sf = 1 - Math.exp(-(isDown ? 30 : 8) * dt);
     clickScale += (targetScale - clickScale) * sf;
     for (var i = 0; i < N; i++) {
       // on click every dot chases the cursor directly, not the previous dot
