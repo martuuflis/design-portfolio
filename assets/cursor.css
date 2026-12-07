@@ -17,22 +17,17 @@
   background: rgb(137, 74, 201);
   will-change: transform;
 }
-.mx-trail-dot:nth-child(1) { width: 12px;  height: 12px;  opacity: 0.85; transition: scale 0.18s ease; }
+.mx-trail-dot:nth-child(1) { width: 12px;  height: 12px;  opacity: 0.85; }
 .mx-trail-dot:nth-child(2) { width: 10.5px; height: 10.5px; opacity: 0.74; }
 .mx-trail-dot:nth-child(3) { width: 9px;   height: 9px;   opacity: 0.63; }
 .mx-trail-dot:nth-child(4) { width: 7.5px; height: 7.5px; opacity: 0.52; }
 .mx-trail-dot:nth-child(5) { width: 6px;   height: 6px;   opacity: 0.41; }
 .mx-trail-dot:nth-child(6) { width: 4.5px; height: 4.5px; opacity: 0.30; }
 
-/* dots: allow scale transition back to normal when not pressing */
-.mx-trail-dot {
-  transition: scale 0.18s ease;
-}
-
-/* on press: dots shrink to nothing while burst appears */
+/* on press: dots fade out while JS collapses them toward cursor */
 .mx-trail.is-down .mx-trail-dot {
-  scale: 0;
-  transition: scale 0.12s cubic-bezier(0.4, 0, 1, 1);
+  opacity: 0;
+  transition: opacity 0.1s ease;
 }
 
 /* click burst */
