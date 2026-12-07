@@ -46,7 +46,7 @@
   pointer-events: none;
   translate: var(--bx, -300px) var(--by, -300px);
   scale: 0;
-  transition: scale 0.123s ease-in; /* hover-out: ease-in */
+  transition: scale 0.1s ease-in; /* hover-out: ease-in */
   z-index: 2147483001;
 }
 .mx-hring.is-on {
