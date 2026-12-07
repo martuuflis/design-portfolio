@@ -40,8 +40,8 @@
 .mx-hring {
   position: fixed;
   left: 0; top: 0;
-  width: 37px; height: 37px;
-  margin: -18.5px 0 0 -18.5px;
+  width: 41px; height: 41px;
+  margin: -20.5px 0 0 -20.5px;
   pointer-events: none;
   translate: var(--bx, -300px) var(--by, -300px);
   opacity: 0;
