@@ -17,6 +17,7 @@
   top: 0; left: 0;
   border-radius: 50%;
   background: rgb(137, 74, 201);
+  transition: opacity 0.18s ease-in-out, scale 0.18s ease-in-out;
 }
 .mx-trail-dot:nth-child(1) { width: 12px;  height: 12px;  opacity: 0.85; }
 .mx-trail-dot:nth-child(2) { width: 10.5px; height: 10.5px; opacity: 0.74; }
@@ -28,7 +29,8 @@
 /* hide trail when hovering interactive elements */
 .mx-trail.is-hover .mx-trail-dot {
   opacity: 0;
-  transition: opacity 0.15s ease;
+  scale: 0.4;
+  transition: opacity 0.15s ease-in-out, scale 0.15s ease-in-out;
 }
 
 /* on press: dots fade out while JS collapses them toward cursor */
