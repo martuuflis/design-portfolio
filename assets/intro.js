@@ -31,6 +31,25 @@
     var box = a.closest('[data-framer-component-type="RichTextContainer"]') || a;
     if (!box.hasAttribute('data-intro') && !box.closest('[data-intro]')) { box.setAttribute('data-intro', 'fade'); parts.push({ el: box, kind: 'fade' }); }
   });
+  // Fallback: if Framer didn't mark any element with data-appear, find the visible photo img.
+  if (!parts.some(function (p) { return p.kind === 'photo'; })) {
+    var imgEl = null;
+    [].forEach.call(hero.querySelectorAll('img'), function (i) {
+      if (!imgEl && i.offsetParent !== null) imgEl = i;
+    });
+    if (imgEl) {
+      var wrap = imgEl.parentElement;
+      while (wrap && wrap !== hero) {
+        var r = wrap.getBoundingClientRect();
+        if (r.width > 100 && r.height > 100) break;
+        wrap = wrap.parentElement;
+      }
+      if (wrap && wrap !== hero) {
+        wrap.setAttribute('data-intro', 'photo');
+        parts.push({ el: wrap, kind: 'photo' });
+      }
+    }
+  }
 
   // Split the title into words wrapped in masks.
   parts.forEach(function (p) {
@@ -187,5 +206,69 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
+})();
+
+/* Fallback tilt: activates on the visible hero photo when intro.js finds no [data-appear]
+   elements (some Framer layout variants omit them). Runs after full hydration. */
+(function () {
+  function activateTilt() {
+    if (document.querySelector('.hp-live')) return; // already active
+    var hero = document.querySelector('.framer-9h7oje');
+    if (!hero) return;
+    var imgEl = null;
+    [].forEach.call(hero.querySelectorAll('img'), function (i) {
+      if (!imgEl && i.offsetParent !== null && i.offsetWidth > 10) imgEl = i;
+    });
+    if (!imgEl) return;
+    var wrap = imgEl.parentElement;
+    while (wrap && wrap !== hero) {
+      if (wrap.offsetWidth > 100 && wrap.offsetHeight > 100) break;
+      wrap = wrap.parentElement;
+    }
+    if (!wrap || wrap === hero) return;
+    // Add CSS hook needed by intro.css (.hp-live applies the tilt transform)
+    wrap.setAttribute('data-intro', 'photo');
+    wrap.classList.add('hp-live');
+    // Minimal tilt: shared logic without depending on the IIFE above
+    var sheen = document.createElement('div');
+    sheen.className = 'hp-sheen';
+    if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+    wrap.appendChild(sheen);
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var tx = 0, ty = 0, tg = 0, x = 0, y = 0, g = 0, raf = 0, tmr = 0, last = 0, over = false;
+    function clampS(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
+    function fromPoint(cx, cy) {
+      var r = wrap.getBoundingClientRect();
+      tx = clampS(((cx - r.left) / r.width) * 2 - 1);
+      ty = clampS(((cy - r.top) / r.height) * 2 - 1);
+    }
+    function frame(now) {
+      if (raf) cancelAnimationFrame(raf); if (tmr) clearTimeout(tmr); raf = tmr = 0;
+      now = now || performance.now();
+      var dt = last ? Math.min(now - last, 100) : 16; last = now;
+      var a = 1 - Math.exp(-dt / 140);
+      x += (tx - x) * a; y += (ty - y) * a; g += (tg - g) * a;
+      var rx = -y * 9, ry = x * 12;
+      wrap.style.setProperty('--tilt', 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(' + (1 + 0.025 * g).toFixed(4) + ')');
+      wrap.style.boxShadow = (-x * 18).toFixed(1) + 'px ' + (14 + y * 10).toFixed(1) + 'px 40px -18px rgba(35,20,60,' + (0.18 + 0.17 * g).toFixed(3) + ')';
+      sheen.style.setProperty('--mx', ((x + 1) * 50).toFixed(1) + '%');
+      sheen.style.setProperty('--my', ((y + 1) * 50).toFixed(1) + '%');
+      sheen.style.setProperty('--glow', g.toFixed(3));
+      var moving = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tg - g) > 0.002;
+      if (moving) kick(); else last = 0;
+    }
+    function kick() { if (raf || tmr) return; raf = requestAnimationFrame(frame); tmr = setTimeout(frame, 34); }
+    if (fine) {
+      window.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var r = wrap.getBoundingClientRect();
+        var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if (inside) { fromPoint(e.clientX, e.clientY); tg = 1; over = true; kick(); }
+        else if (over) { tx = ty = 0; tg = 0; over = false; kick(); }
+      }, { passive: true });
+    }
+  }
+  if (document.readyState === 'complete') { activateTilt(); }
+  else { window.addEventListener('load', activateTilt); }
 })();
 
