@@ -49,8 +49,6 @@
   hring.setAttribute('aria-hidden', 'true');
   hring.innerHTML = '<svg viewBox="0 0 46 46">' +
     '<circle cx="23" cy="23" r="21" fill="none" stroke="rgb(137,74,201)" stroke-width="2"/>' +
-    '<circle cx="23" cy="16" r="4.5" fill="none" stroke="rgb(137,74,201)" stroke-width="2"/>' +
-    '<path d="M11 28 C13 24 17 22 23 22 C29 22 33 24 35 28" fill="none" stroke="rgb(137,74,201)" stroke-width="2" stroke-linecap="round"/>' +
     '</svg>';
   document.body.appendChild(hring);
 
@@ -88,16 +86,13 @@
   });
 
   document.addEventListener('mouseover', function (e) {
-    var on = isInteractive(e.target);
-    hring.classList.toggle('is-on', on);
-    wrap.classList.toggle('is-hover', on);
+    hring.classList.toggle('is-on', isInteractive(e.target));
   });
 
   document.addEventListener('mouseleave', function () {
     active = false;
     isDown = false;
     wrap.classList.remove('is-down');
-    wrap.classList.remove('is-hover');
     burst.classList.remove('is-on');
     hring.classList.remove('is-on');
   });
