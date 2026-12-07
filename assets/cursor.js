@@ -54,7 +54,7 @@
   document.body.appendChild(hring);
 
   function isInteractive(el) {
-    return el && el.closest && !!el.closest('a,button,input,select,textarea,label,[role="button"],[tabindex]:not([tabindex="-1"])');
+    return el && el.closest && !!el.closest('a,button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]');
   }
 
   var mx = -999, my = -999, active = false, isDown = false, clickScale = 1;
