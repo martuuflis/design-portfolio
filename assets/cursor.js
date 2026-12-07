@@ -86,13 +86,16 @@
   });
 
   document.addEventListener('mouseover', function (e) {
-    hring.classList.toggle('is-on', isInteractive(e.target));
+    var on = isInteractive(e.target);
+    hring.classList.toggle('is-on', on);
+    wrap.classList.toggle('is-hover', on);
   });
 
   document.addEventListener('mouseleave', function () {
     active = false;
     isDown = false;
     wrap.classList.remove('is-down');
+    wrap.classList.remove('is-hover');
     burst.classList.remove('is-on');
     hring.classList.remove('is-on');
   });
