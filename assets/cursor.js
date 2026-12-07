@@ -75,19 +75,22 @@
   document.addEventListener('mousedown', function () {
     isDown = true;
     wrap.classList.add('is-down');
+    hring.classList.add('is-click');
     burst.classList.add('is-on');
   });
 
   document.addEventListener('mouseup', function () {
     isDown = false;
-    // snap dots to cursor so trail resumes from correct position
     dots.forEach(function (d) { d.x = mx; d.y = my; });
     wrap.classList.remove('is-down');
+    hring.classList.remove('is-click');
     burst.classList.remove('is-on');
   });
 
   hring.addEventListener('transitionend', function () {
-    if (!hring.classList.contains('is-on')) hring.style.display = 'none';
+    if (!hring.classList.contains('is-on') && !hring.classList.contains('is-click')) {
+      hring.style.display = 'none';
+    }
   });
 
   document.addEventListener('mouseover', function (e) {
@@ -104,10 +107,9 @@
   document.addEventListener('mouseleave', function () {
     active = false;
     isDown = false;
-    wrap.classList.remove('is-down');
-    wrap.classList.remove('is-hover');
+    wrap.classList.remove('is-down', 'is-hover');
+    hring.classList.remove('is-on', 'is-click');
     burst.classList.remove('is-on');
-    hring.classList.remove('is-on');
   });
 
   var lastT = 0;
