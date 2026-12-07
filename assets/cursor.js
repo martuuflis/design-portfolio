@@ -49,7 +49,7 @@
   hring.setAttribute('aria-hidden', 'true');
   hring.innerHTML = '<svg viewBox="0 0 46 46">' +
     '<circle cx="23" cy="23" r="21" fill="none" stroke="rgb(137,74,201)" stroke-width="3.15"/>' +
-    '<circle cx="23" cy="23" r="4.75" fill="none" stroke="rgb(137,74,201)" stroke-width="3.15"/>' +
+    '<circle cx="23" cy="23" r="4.75" fill="rgb(137,74,201)"/>' +
     '</svg>';
   document.body.appendChild(hring);
 
