@@ -43,6 +43,21 @@
   });
   document.body.appendChild(burst);
 
+  // hover ring — appears when over interactive elements
+  var hring = document.createElement('div');
+  hring.className = 'mx-hring';
+  hring.setAttribute('aria-hidden', 'true');
+  hring.innerHTML = '<svg viewBox="0 0 46 46">' +
+    '<circle cx="23" cy="23" r="21" fill="none" stroke="rgb(137,74,201)" stroke-width="2"/>' +
+    '<circle cx="23" cy="16" r="4.5" fill="none" stroke="rgb(137,74,201)" stroke-width="2"/>' +
+    '<path d="M11 28 C13 24 17 22 23 22 C29 22 33 24 35 28" fill="none" stroke="rgb(137,74,201)" stroke-width="2" stroke-linecap="round"/>' +
+    '</svg>';
+  document.body.appendChild(hring);
+
+  function isInteractive(el) {
+    return el && el.closest && !!el.closest('a,button,input,select,textarea,label,[role="button"],[tabindex]:not([tabindex="-1"])');
+  }
+
   var mx = -999, my = -999, active = false, isDown = false, clickScale = 1;
 
   document.addEventListener('mousemove', function (e) {
@@ -50,6 +65,8 @@
     my = e.clientY;
     burst.style.setProperty('--bx', mx + 'px');
     burst.style.setProperty('--by', my + 'px');
+    hring.style.setProperty('--bx', mx + 'px');
+    hring.style.setProperty('--by', my + 'px');
     if (!active) {
       active = true;
       dots.forEach(function (d) { d.x = mx; d.y = my; });
@@ -70,11 +87,19 @@
     burst.classList.remove('is-on');
   });
 
+  document.addEventListener('mouseover', function (e) {
+    var on = isInteractive(e.target);
+    hring.classList.toggle('is-on', on);
+    wrap.classList.toggle('is-hover', on);
+  });
+
   document.addEventListener('mouseleave', function () {
     active = false;
     isDown = false;
     wrap.classList.remove('is-down');
+    wrap.classList.remove('is-hover');
     burst.classList.remove('is-on');
+    hring.classList.remove('is-on');
   });
 
   var lastT = 0;
