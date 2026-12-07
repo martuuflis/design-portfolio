@@ -43,7 +43,7 @@
   });
   document.body.appendChild(burst);
 
-  var mx = -999, my = -999, active = false, isDown = false;
+  var mx = -999, my = -999, active = false, isDown = false, clickScale = 1;
 
   document.addEventListener('mousemove', function (e) {
     mx = e.clientX;
@@ -84,15 +84,20 @@
     // on click: all dots race to cursor at 4× speed (collapse toward burst center)
     var rate = isDown ? RATE * 4 : RATE;
     var f = 1 - Math.exp(-rate * dt);
+    // scale: fast collapse toward 0 on click, slower return
+    var targetScale = isDown ? 0 : 1;
+    var sf = 1 - Math.exp(-(isDown ? 25 : 8) * dt);
+    clickScale += (targetScale - clickScale) * sf;
     for (var i = 0; i < N; i++) {
       // on click every dot chases the cursor directly, not the previous dot
       var tx = isDown ? mx : (i === 0 ? mx : dots[i - 1].x);
       var ty = isDown ? my : (i === 0 ? my : dots[i - 1].y);
       dots[i].x += (tx - dots[i].x) * f;
       dots[i].y += (ty - dots[i].y) * f;
+      var sc = clickScale < 0.99 ? ' scale(' + clickScale.toFixed(3) + ')' : '';
       dots[i].el.style.transform = 'translate3d(' +
         (dots[i].x - HALF[i]).toFixed(2) + 'px,' +
-        (dots[i].y - HALF[i]).toFixed(2) + 'px,0)';
+        (dots[i].y - HALF[i]).toFixed(2) + 'px,0)' + sc;
     }
     requestAnimationFrame(loop);
   }(0));
