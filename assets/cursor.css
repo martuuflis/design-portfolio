@@ -46,14 +46,12 @@
   pointer-events: none;
   translate: var(--bx, -300px) var(--by, -300px);
   scale: 0;
-  /* hover-out: shrinks toward center */
-  transition: scale 0.22s cubic-bezier(0.4, 0, 0.8, 1);
+  transition: scale 0.22s ease-in; /* hover-out: ease-in */
   z-index: 2147483001;
 }
 .mx-hring.is-on {
   scale: 1;
-  /* hover-in: grows from center */
-  transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: scale 0.35s ease-out; /* hover-in: ease-out */
 }
 .mx-hring svg { display: block; width: 100%; height: 100%; }
 
