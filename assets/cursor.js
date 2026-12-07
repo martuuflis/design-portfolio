@@ -87,21 +87,10 @@
     burst.classList.remove('is-on');
   });
 
-  hring.addEventListener('transitionend', function () {
-    if (!hring.classList.contains('is-on') && !hring.classList.contains('is-click')) {
-      hring.style.display = 'none';
-    }
-  });
-
   document.addEventListener('mouseover', function (e) {
     var on = isInteractive(e.target);
     wrap.classList.toggle('is-hover', on);
-    if (on) {
-      hring.style.display = 'block';
-      requestAnimationFrame(function () { hring.classList.add('is-on'); });
-    } else {
-      hring.classList.remove('is-on');
-    }
+    hring.classList.toggle('is-on', on);
   });
 
   document.addEventListener('mouseleave', function () {
