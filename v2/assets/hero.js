@@ -118,8 +118,8 @@
 
   /* ── Phase 1: Hello (pause) → meet → Marta right after ── */
   setTimeout(function () { words[0].classList.add('hc-in'); }, 150);  /* Hello, */
-  setTimeout(function () { words[1].classList.add('hc-in'); }, 600);  /* meet   */
-  setTimeout(function () { words[2].classList.add('hc-in'); }, 750);  /* Marta  */
+  setTimeout(function () { words[1].classList.add('hc-in'); }, 650);  /* meet   */
+  setTimeout(function () { words[2].classList.add('hc-in'); }, 800);  /* Marta  */
 
   /* ── Roller helpers ── */
   function enterRv(el) {
@@ -163,8 +163,8 @@
     rvs[0].style.transition = 'opacity 0.35s ease';
     rvs[0].style.opacity    = '1';
 
-    setTimeout(function () { exitRv(rvs[0]); enterRv(rvs[1]); }, 1500); /* builds  */
-    setTimeout(function () { exitRv(rvs[1]); enterRv(rvs[2]); }, 2500); /* ships   */
+    setTimeout(function () { exitRv(rvs[0]); enterRv(rvs[1]); }, 1400); /* builds  */
+    setTimeout(function () { exitRv(rvs[1]); enterRv(rvs[2]); }, 2400); /* ships   */
   }, 1800);
 
   /* Photo rises from below; on desktop pauses centred then slides right */
@@ -221,7 +221,7 @@
       }
       curtain.addEventListener('transitionend', onDone);
     }, 200);
-  }, 5300);
+  }, 5200);
 
   setupReveal();
 
