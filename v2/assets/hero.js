@@ -259,10 +259,8 @@
       var dx = (vw / 2 - t.x) * e, dy = (vh / 2 - t.y) * e;
       stage.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
       /* The letters dissolve little by little on the zoom's own curve, reaching 0 halfway
-         through. The grid goes first: left on, its lines show through the fading
-         letters and look brighter than the rest. */
+         through. */
       var seen = Math.max(0, 1 - e / 0.5);
-      curtain.style.setProperty('--hc-grid', 0.09 * Math.max(0, 1 - e / 0.12));
       stage.style.opacity = seen;
       stage.style.visibility = seen ? 'visible' : 'hidden';
       /* Cut the same circle out of the whole curtain, so the hero shows through it */
