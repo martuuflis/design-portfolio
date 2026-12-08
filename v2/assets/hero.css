@@ -472,22 +472,26 @@
    Then squishes left to reveal the editorial layout.
    ══════════════════════════════════════════════════════════════════ */
 
+/* Black until hero.js builds the curtain (class set in index.html) */
+html.hc-boot body::before { content: ''; position: fixed; inset: 0; z-index: 999; background: #000; }
+
 .hero-curtain {
+  --hero-ink: #fff;
+  --hero-mute: rgba(255,255,255,.55);
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: var(--hero-bg, #fff);
+  overflow: hidden;
+  background-color: #000;
   background-image:
-    linear-gradient(rgba(0,0,0,.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,0,0,.07) 1px, transparent 1px);
+    linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
   background-size: 24px 24px;
-  transition: opacity 0.4s ease;
   pointer-events: none;
 }
 
-.hero-curtain.hc-exit {
-  opacity: 0;
-}
+/* Everything that gets zoomed */
+.hc-stage { position: absolute; inset: 0; }
 
 /* ── Phase containers — stacked, centered ── */
 .hc-phase1,

@@ -81,52 +81,16 @@
     return;
   }
 
-  /* Layout settles invisibly under the curtain */
+  /* Hero sits in its final state under the curtain: no entrance of its own */
   s1.classList.add('hero-ready');
-
-  /* Photo + text: read natural positions (before any transforms), compute
-     X offsets to viewport centre, then push both off-screen. On mobile only
-     the photo gets the treatment; text uses the standard hero-ready fade. */
-  var photo   = s1.querySelector('[data-h="photo"]');
-  var photoTx = 0;
-  var textEls = [];
-  var textTx  = 0;
-
-  if (window.innerWidth > 767) {
-    if (photo) {
-      var pr  = photo.getBoundingClientRect();   /* Y-only transform → X is accurate */
-      photoTx = Math.round((window.innerWidth / 2) - (pr.left + pr.width / 2));
-    }
-    textEls = [].slice.call(s1.querySelectorAll('[data-h]:not([data-h="photo"])'));
-    if (textEls.length) {
-      var tr = textEls[0].getBoundingClientRect();
-      textTx = Math.round((window.innerWidth / 2) - (tr.left + tr.width / 2));
-    }
-  }
-
-  if (photo) {
-    photo.style.zIndex     = '2';   /* stays on top of text during the split */
-    photo.style.transition = 'none';
-    photo.style.transform  = 'translateY(110vh)' + (photoTx ? ' translateX(' + photoTx + 'px)' : '');
-  }
-  textEls.forEach(function (el) {
-    el.style.opacity    = '0';
-    el.style.transition = 'none';
-    el.style.transform  = 'translateY(60px)' + (textTx ? ' translateX(' + textTx + 'px)' : '');
-  });
-
-  /* Scroll hint: prevent CSS hero-ready fade; we'll trigger it last */
-  var scrollHint = s1.querySelector('.hero-scroll');
-  if (scrollHint) {
-    scrollHint.style.opacity    = '0';
-    scrollHint.style.transition = 'none';
-  }
+  var live = s1.querySelector('[data-h="photo"] .hero-photo-wrap');
+  if (live) { live.classList.add('hp-live'); tilt(live); }
 
   /* ─────────────────────────────────────────────────────────────
      CURTAIN — two phases:
      Phase 1  Hello (pause) → meet (small) → Marta (immediately)
      Phase 2  "a product designer who" + rolling designs/builds/ships
-     Then squish left to reveal the editorial layout.
+     Then zoom through the dot of the "i" into the hero.
      ───────────────────────────────────────────────────────────── */
   var SPRING = 'cubic-bezier(.16,1,.3,1)';
   var SNAP   = 'cubic-bezier(0.4,0,1,1)';
@@ -139,6 +103,7 @@
   curtain.className = 'hero-curtain';
   curtain.setAttribute('aria-hidden', 'true');
   curtain.innerHTML =
+    '<div class="hc-stage">'                             +
     '<div class="hc-phase1">'                            +
       '<div class="hc-word hc-hello">Hello,</div>'       +
       '<div class="hc-word hc-meet">meet</div>'          +
@@ -151,8 +116,10 @@
         '<span class="hc-rv">' + _t('curtain_w2', 'builds')  + '</span>'  +
         '<span class="hc-rv">' + _t('curtain_w3', 'ships')   + '</span>'  +
       '</div>'                                           +
+    '</div>'                                             +
     '</div>';
   document.body.appendChild(curtain);
+  document.documentElement.classList.remove('hc-boot'); /* the curtain takes over the black */
 
   var p1 = curtain.querySelector('.hc-phase1');
   var p2 = curtain.querySelector('.hc-phase2');
@@ -198,7 +165,7 @@
        2800  designs rolls in
        3800  builds replaces designs
        4800  ships replaces builds
-       5800  squish starts
+       5600  zoom into the dot of the "i" (0.6s), which opens onto the hero
   ── */
   setTimeout(function () {
     p1.style.transition = 'opacity 0.3s ease';
@@ -215,61 +182,98 @@
     setTimeout(function () { exitRv(rvs[1]); enterRv(rvs[2]); }, 3000); /* ships   4800ms */
   }, 1800);
 
-  /* Photo rises from below; on desktop pauses centred then slides right */
-  setTimeout(function () {
-    if (photo) {
-      var SPRING = 'cubic-bezier(.16,1,.3,1)';
-      if (photoTx) {
-        /* Desktop: rise to viewport centre */
-        photo.style.transition = 'transform 0.9s ' + SPRING;
-        photo.style.transform  = 'translateY(0) translateX(' + photoTx + 'px)';
-        /* After rise + short pause: photo slides right, text slides left simultaneously */
-        setTimeout(function () {
-          photo.style.transition = 'transform 0.7s ' + SPRING;
-          photo.style.transform  = 'translateY(0) translateX(0)';
+  /* ── Zoom into the dot of the "i": it is a window onto the hero, and it grows until
+     the window is the whole screen ── */
+  var ZOOM = 600;
 
-          textEls.forEach(function (el, i) {
-            setTimeout(function () {
-              el.style.transition = 'opacity 0.5s ease, transform 0.7s ' + SPRING;
-              el.style.opacity    = '1';
-              el.style.transform  = 'none';
-            }, i * 80);
-          });
-
-          /* Scroll hint appears after all animations settle */
-          setTimeout(function () {
-            if (scrollHint) {
-              scrollHint.style.transition = 'opacity 0.6s ease';
-              scrollHint.style.opacity    = '1';
-            }
-          }, 800);
-
-          /* Clear inline transform then start tilt */
-          setTimeout(function () {
-            photo.style.transform  = '';
-            photo.style.transition = '';
-            var wrap = photo.querySelector('.hero-photo-wrap');
-            if (wrap) { wrap.classList.add('hp-live'); tilt(wrap); }
-          }, 900);
-        }, 1200);
-      } else {
-        /* Mobile: just rise */
-        photo.style.transition = 'transform 0.9s ' + SPRING;
-        photo.style.transform  = 'translateY(0)';
+  /* Where the dot sits and how big it is, in px relative to the glyph's origin and
+     baseline. Found by drawing the letter large and reading its topmost blob of ink. */
+  function findDot(font) {
+    var S = 400, c = document.createElement('canvas');
+    c.width = c.height = S * 1.5;
+    var ctx = c.getContext('2d');
+    ctx.font = font.weight + ' ' + S + 'px ' + font.family;
+    ctx.fillText('i', S / 2, S);
+    var data = ctx.getImageData(0, 0, c.width, c.height).data;
+    var top = -1, bottom = -1, left = c.width, right = 0;
+    for (var y = 0; y < c.height; y++) {
+      var ink = false;
+      for (var x = 0; x < c.width; x++) {
+        if (data[(y * c.width + x) * 4 + 3] > 127) {
+          ink = true;
+          if (x < left) left = x;
+          if (x > right) right = x;
+        }
       }
+      if (ink) { if (top < 0) top = y; bottom = y; } else if (top >= 0) break;
     }
+    var k = parseFloat(font.size) / S;
+    return {
+      x: ((left + right + 1) / 2 - S / 2) * k,
+      y: ((top + bottom + 1) / 2 - S) * k,
+      r: Math.min(right - left + 1, bottom - top + 1) / 2 * k
+    };
+  }
 
-    /* Curtain fades out 200 ms after photo starts moving */
-    setTimeout(function () {
-      curtain.classList.add('hc-exit');
-      function onDone(e) {
-        if (e.target !== curtain || e.propertyName !== 'opacity') return;
-        curtain.removeEventListener('transitionend', onDone);
-        curtain.remove();
-      }
-      curtain.addEventListener('transitionend', onDone);
-    }, 200);
-  }, 5800); /* squish: 1000ms after ships (4800ms) */
+  /* Viewport position and radius of that dot in the last word. A word without an "i"
+     (edited in admin) opens the window from its middle instead. */
+  function dotTarget(el) {
+    var text = el.textContent, at = text.indexOf('i');
+    if (at < 0) {
+      var box = el.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2, r: 4 };
+    }
+    var base = document.createElement('span');
+    base.style.cssText = 'display:inline-block;width:0;height:0'; /* its top is the baseline */
+    var ch = document.createElement('span');
+    ch.textContent = 'i';
+    el.textContent = text.slice(0, at);
+    el.appendChild(base);
+    el.appendChild(ch);
+    el.appendChild(document.createTextNode(text.slice(at + 1)));
+
+    var cs = getComputedStyle(el);
+    var dot = findDot({ weight: cs.fontWeight, size: cs.fontSize, family: cs.fontFamily });
+    return {
+      x: ch.getBoundingClientRect().left + dot.x,
+      y: base.getBoundingClientRect().top + dot.y,
+      r: dot.r
+    };
+  }
+
+  function zoom() {
+    var stage = curtain.querySelector('.hc-stage');
+    var t = dotTarget(rvs[2]);
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var end = 1.03 * Math.sqrt(vw * vw + vh * vh) / 2 / t.r; /* circle reaches the corners */
+    stage.style.transformOrigin = t.x + 'px ' + t.y + 'px';
+
+    var start = 0;
+    function frame(now) {
+      if (!start) start = now;
+      var p = Math.min(1, (now - start) / ZOOM);
+      /* Ease in and out (cubic) on the zoom level itself: it gathers speed, whips
+         through the middle and settles, with the drift to the centre in step */
+      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2;
+      var s = Math.pow(end, e);
+      var dx = (vw / 2 - t.x) * e, dy = (vh / 2 - t.y) * e;
+      stage.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
+      /* Drop the letters once we are past them: drawing them dozens of times bigger
+         stalls the browser for a moment right at the end */
+      var seen = Math.min(1, Math.max(0, (40 - s) / 25));
+      stage.style.opacity = seen;
+      stage.style.visibility = seen ? 'visible' : 'hidden';
+      /* Cut the same circle out of the whole curtain, so the hero shows through it */
+      var r = t.r * s * 1.02;
+      var hole = 'radial-gradient(circle at ' + (t.x + dx) + 'px ' + (t.y + dy) + 'px, ' +
+        'transparent ' + r + 'px, #000 ' + (r + 1) + 'px)';
+      curtain.style.webkitMaskImage = curtain.style.maskImage = hole;
+      if (p < 1) requestAnimationFrame(frame); else curtain.remove();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  setTimeout(zoom, 5600);
 
   setupReveal();
 
