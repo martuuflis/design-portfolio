@@ -368,6 +368,13 @@
     font-size: min(2.25rem, 8.3cqw);
     padding: .12em 0;
   }
+  /* Same entrance as the quote ([data-reveal]) */
+  .hero-s2-skills-track span.skill-rise {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .6s var(--hero-easing), transform .6s var(--hero-easing);
+  }
+  .hero-s2-skills-track span.skill-rise.is-visible { opacity: 1; transform: none; }
 
   /* Work section: force column stack so heading appears above cards */
   #work {
