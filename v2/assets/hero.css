@@ -206,24 +206,24 @@
 /* ── Skills scroll (right column) ── */
 
 .hero-s2-skills {
-  padding-top: 100svh;
+  padding-top: 78svh; /* nothing readable until you scroll; hero.js reveals from 80% */
   padding-bottom: 100svh;
 }
 
 .hero-s2-skills-track {
   display: flex;
   flex-direction: column;
-  gap: .25rem;
 }
 
 .hero-s2-skills-track span {
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   font-size: clamp(1.5rem, 3.2vw, 2.75rem);
-  line-height: 1.25;
+  line-height: 1.15;
   color: var(--hero-ink);
   display: block;
-  padding: .15em 0;
+  padding: .04em 0;
+  transition: filter .2s ease-out;
 }
 
 

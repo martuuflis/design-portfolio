@@ -12,6 +12,38 @@
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ── Skills: fade in while blurred, then snap into focus (timing as on worksruthi.com) ── */
+  (function () {
+    var els = document.querySelectorAll('.hero-s2-skills-track span');
+    if (!els.length || reduced) return;
+    var queued = false;
+    var mobile = window.matchMedia('(max-width: 767px)'); /* same breakpoint as hero.css */
+    function update() {
+      queued = false;
+      if (mobile.matches) {
+        [].forEach.call(els, function (el) { el.style.opacity = el.style.filter = ''; });
+        return;
+      }
+      var vh = window.innerHeight;
+      [].forEach.call(els, function (el) {
+        /* Fade starts at 80% of the viewport and spans 3.5 lines, so 3 are blurred at a time */
+        var p = (vh * 0.8 - el.getBoundingClientRect().top) / (el.offsetHeight * 3.5);
+        p = p < 0 ? 0 : p > 1 ? 1 : p;
+        el.style.opacity = p.toFixed(3);
+        /* 3px blur held until 85%, gone by 87%; the CSS transition smooths the snap */
+        var blur = 3 * Math.min(1, Math.max(0, (0.87 - p) / 0.02));
+        el.style.filter = 'blur(' + blur.toFixed(2) + 'px)';
+      });
+    }
+    function queue() {
+      if (!queued) { queued = true; requestAnimationFrame(update); }
+    }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    window.addEventListener('load', queue);
+    update();
+  })();
+
   /* ── Screen 2 scroll reveal ── */
   function setupReveal() {
     var els = document.querySelectorAll('[data-reveal]');
