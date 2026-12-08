@@ -109,7 +109,8 @@
   var words = p1.querySelectorAll('.hc-word');
   var rvs   = p2.querySelectorAll('.hc-rv');
 
-  /* designs fades in with phrase; builds + ships start hidden below */
+  /* all three start hidden below */
+  rvs[0].style.transform = 'translateY(110%)';
   rvs[0].style.opacity   = '0';
   rvs[1].style.transform = 'translateY(110%)';
   rvs[1].style.opacity   = '0';
@@ -144,10 +145,10 @@
      Timeline (ms from load):
        1500  Phase 1 fades out
        1800  Phase 2 fades in
-       2100  designs rolls in
-       2750  builds replaces designs
-       3400  ships replaces builds
-       4050  squish starts
+       2800  designs rolls in
+       3800  builds replaces designs
+       4800  ships replaces builds
+       5800  squish starts
   ── */
   setTimeout(function () {
     p1.style.transition = 'opacity 0.3s ease';
@@ -159,12 +160,9 @@
     p2.style.transition = 'opacity 0.35s ease';
     p2.style.opacity    = '1';
 
-    /* designs fades in with the phrase — same opacity transition */
-    rvs[0].style.transition = 'opacity 0.35s ease';
-    rvs[0].style.opacity    = '1';
-
-    setTimeout(function () { exitRv(rvs[0]); enterRv(rvs[1]); }, 1400); /* builds  */
-    setTimeout(function () { exitRv(rvs[1]); enterRv(rvs[2]); }, 2600); /* ships   */
+    setTimeout(function () { enterRv(rvs[0]); }, 1000);                 /* designs 2800ms */
+    setTimeout(function () { exitRv(rvs[0]); enterRv(rvs[1]); }, 2000); /* builds  3800ms */
+    setTimeout(function () { exitRv(rvs[1]); enterRv(rvs[2]); }, 3000); /* ships   4800ms */
   }, 1800);
 
   /* Photo rises from below; on desktop pauses centred then slides right */
@@ -221,7 +219,7 @@
       }
       curtain.addEventListener('transitionend', onDone);
     }, 200);
-  }, 5600);
+  }, 5800); /* squish: 1000ms after ships (4800ms) */
 
   setupReveal();
 
