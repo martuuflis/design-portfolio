@@ -166,6 +166,7 @@
 .hero-s2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  column-gap: clamp(3rem, 8vw, 8rem);
   max-width: 1400px;
   margin: 0 auto;
   padding-inline: clamp(1.5rem, 6vw, 10rem);

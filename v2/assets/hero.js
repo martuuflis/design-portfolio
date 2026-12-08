@@ -1,6 +1,15 @@
 /* Editorial hero: cinematic curtain intro + Screen 2 scroll reveal. */
 (function () {
 
+  /* A reload starts at the top so the intro is seen; back/forward keeps its position. */
+  var nav = performance.getEntriesByType('navigation')[0];
+  var reloaded = nav && nav.type === 'reload';
+  history.scrollRestoration = reloaded ? 'manual' : 'auto';
+  if (reloaded) {
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── Screen 2 scroll reveal ── */
