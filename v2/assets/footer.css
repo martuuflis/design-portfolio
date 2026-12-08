@@ -30,6 +30,10 @@
 .fx-circle .framer-1dimr08, .fx-circle .framer-1dnbmn { border-radius: 0 !important; }
 .fx-circle .framer-1dimr08 { transform: none !important; }
 
+/* Footer fully open (see tint() in footer.js): the page background takes the dark bar's
+   colour, for Safari's bottom bar; theme-color gives the status bar the card's. */
+html.fx-open, html.fx-open body { background-color: #3d1c5e !important; }
+
 /* The same square grid as the intro and the page, in white over the purple (on top, so
    one grid runs across the card and the social bar; on white text it can't be seen). */
 .framer-1obbgbi { position: relative; }

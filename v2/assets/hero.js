@@ -17,13 +17,8 @@
     var els = document.querySelectorAll('.hero-s2-skills-track span');
     if (!els.length || reduced) return;
     var queued = false;
-    var mobile = window.matchMedia('(max-width: 767px)'); /* same breakpoint as hero.css */
     function update() {
       queued = false;
-      if (mobile.matches) {
-        [].forEach.call(els, function (el) { el.style.opacity = el.style.filter = ''; });
-        return;
-      }
       var vh = window.innerHeight;
       [].forEach.call(els, function (el) {
         /* Fade starts at 80% of the viewport and spans 3.5 lines, so 3 are blurred at a time */

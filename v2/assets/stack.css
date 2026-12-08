@@ -41,4 +41,4 @@
 
 /* The section takes one full screen (content centred), so the footer stays out of view
    while the tiles assemble (stack.js finishes exactly when the section fills the screen). */
-#experience.framer-fcnuwj { min-height: 100vh; min-height: 100svh; box-sizing: border-box; justify-content: center !important; }
+#experience.framer-fcnuwj { min-height: 100vh; min-height: 100lvh; box-sizing: border-box; justify-content: center !important; }

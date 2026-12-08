@@ -73,12 +73,28 @@
   });
 
   var circle = false; // off with reduced motion: the footer is then just there
+  // Phones: the visible height changes as Safari shows and hides its bars. dvh follows it.
+  var dvh = window.CSS && CSS.supports('height', '100dvh');
+
+  /* Once the footer fills the screen, colour Safari's status and bottom bars too:
+     older versions read theme-color, newer ones the page background. */
+  var meta = null;
+  function tint(on) {
+    if (on === !!meta) return;
+    document.documentElement.classList.toggle('fx-open', on);
+    if (!on) { meta.remove(); meta = null; return; }
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = '#572885';
+    document.head.appendChild(meta);
+  }
 
   function render(it) {
     var p = it.cur;
     if (circle) {
       // Radius that reaches the top corners from the middle of the bottom edge
       var full = Math.hypot(it.view.offsetWidth / 2, it.view.offsetHeight) * 1.02;
+      if (shown(it)) tint(p > 0.98);
       it.view.style.clipPath = p >= 1 ? 'none' : 'circle(' + (p * full).toFixed(1) + 'px at 50% 100%)';
     }
     var landed = true;
@@ -113,7 +129,7 @@
       .forEach(function (b) {
         if (!b.r.height || b.pos === 'absolute' || b.pos === 'fixed' || b.r.bottom <= end - h + 1) return;
         b.el.classList.add('fx-under');
-        b.el.style.top = (h - (end - b.r.top)) + 'px';
+        b.el.style.top = dvh ? 'calc(100dvh - ' + (end - b.r.top) + 'px)' : (h - (end - b.r.top)) + 'px';
       });
   }
 
@@ -129,7 +145,7 @@
       if (!shown(it)) return;
       it.box.style.height = 2 * h + 'px';
       it.box.style.marginTop = -h + 'px';
-      it.view.style.height = h + 'px';
+      it.view.style.height = dvh ? '100dvh' : h + 'px';
       it.view.style.top = '0px';
       freeze(it, h);
     });

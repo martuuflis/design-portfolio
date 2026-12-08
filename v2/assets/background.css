@@ -7,6 +7,22 @@ html body,
   background-attachment: fixed !important;
 }
 
+/* Phones: iOS Safari ignores background-attachment: fixed, so the grid scrolled with the
+   page. Draw it once on a fixed layer behind everything instead. */
+@media (hover: none), (max-width: 767px) {
+  html { background-color: #fff; }
+  html body,
+  html [data-framer-root] { background-image: none !important; background-color: transparent !important; }
+  html::before {
+    content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: -1; pointer-events: none;
+    height: 100vh; height: 100lvh; /* also behind Safari's collapsing bars */
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
 /* Projects section: strip solid bg so the root grid shows through */
 #work,
 #work [data-framer-name="container"] {
