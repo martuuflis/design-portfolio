@@ -121,6 +121,7 @@
       it.view.style.top = '0px';
       if (prev) prev.style.top = Math.min(0, h - prev.offsetHeight) + 'px';
     });
+    alignGrid();
   }
 
   function measure() {
@@ -157,7 +158,20 @@
   }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
 
+  /* Shift the grid so one of its lines runs exactly along the top of the dark bar,
+     whatever the screen height, instead of cutting through a row of squares. */
+  function alignGrid() {
+    items.forEach(function (it) {
+      if (it.social && it.social.offsetParent) {
+        it.root.style.setProperty('--fx-grid-y', (it.social.offsetTop % 24) + 'px');
+      }
+    });
+  }
+
   if (reduce) {
+    alignGrid();
+    window.addEventListener('resize', alignGrid);
+    window.addEventListener('load', alignGrid);
     items.forEach(function (it) { it.cur = it.target = 1; render(it); it.glow.remove(); });
     return;
   }
