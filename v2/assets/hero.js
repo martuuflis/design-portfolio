@@ -118,8 +118,8 @@
 
   /* ── Phase 1: Hello (pause) → meet → Marta right after ── */
   setTimeout(function () { words[0].classList.add('hc-in'); }, 150);  /* Hello, */
-  setTimeout(function () { words[1].classList.add('hc-in'); }, 500);  /* meet   */
-  setTimeout(function () { words[2].classList.add('hc-in'); }, 820);  /* Marta  */
+  setTimeout(function () { words[1].classList.add('hc-in'); }, 450);  /* meet   */
+  setTimeout(function () { words[2].classList.add('hc-in'); }, 600);  /* Marta  */
 
   /* ── Roller helpers ── */
   function enterRv(el) {
