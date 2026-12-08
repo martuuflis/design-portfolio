@@ -1,5 +1,6 @@
 /* Footer reveal: scroll-linked, smoothed animation for the "Let's work together!" card.
-   - card grows from 94% and its corners soften as it scrolls in
+   - the footer opens from a purple circle at the bottom of the screen and grows to
+     fill it, over the section above, which stays put
    - heading words rise one by one from behind a mask
    - email and social links follow, staggered
    - a soft glow follows the pointer across the card */
@@ -51,11 +52,13 @@
     card.insertBefore(glow, card.firstChild);
     var it = {
       card: card, root: root,
+      view: root.parentElement, // the whole footer as one block: pinned and clipped
+      box: card.closest('.framer-c2a57b-container'),
       words: heading ? splitWords(heading) : [],
       email: emailWrap,
       social: social,
       links: social ? [].slice.call(social.querySelectorAll('a')) : [],
-      glow: glow, cur: 0, target: 0, pinned: false,
+      glow: glow, cur: 0, target: 0,
       gx: 50, gy: 50, gtx: 50, gty: 50, gOn: 0, gOnT: 0
     };
     card.addEventListener('pointermove', function (e) {
@@ -68,29 +71,29 @@
     return it;
   });
 
+  var circle = false; // off with reduced motion: the footer is then just there
+
   function render(it) {
     var p = it.cur;
-    var s = 0.94 + 0.06 * seg(p, 0, 0.6);
-    var radius = 32 + 48 * (1 - seg(p, 0, 0.6));
-    it.card.style.transform = 'scale(' + s.toFixed(4) + ')';
-    if (!it.pinned) {
-      it.card.style.borderTopLeftRadius = it.card.style.borderTopRightRadius = radius.toFixed(1) + 'px';
-      if (it.social) { it.social.style.borderBottomLeftRadius = it.social.style.borderBottomRightRadius = '32px'; }
+    if (circle) {
+      // Radius that reaches the top corners from the middle of the bottom edge
+      var full = Math.hypot(it.view.offsetWidth / 2, it.view.offsetHeight) * 1.02;
+      it.view.style.clipPath = p >= 1 ? 'none' : 'circle(' + (p * full).toFixed(1) + 'px at 50% 100%)';
     }
     var landed = true;
     it.words.forEach(function (w, i) {
-      var t = seg(p, 0.2 + i * 0.09, 0.4);
+      var t = seg(p, 0.4 + i * 0.07, 0.35);
       if (t < 1) landed = false;
       w.style.transform = 'translate3d(0,' + ((1 - t) * 110).toFixed(2) + '%,0) rotate(' + ((1 - t) * 6).toFixed(2) + 'deg)';
     });
     it.card.classList.toggle('fx-landed', landed);
     if (it.email) {
-      var te = seg(p, 0.5, 0.4);
+      var te = seg(p, 0.65, 0.3);
       it.email.style.opacity = te.toFixed(3);
       it.email.style.transform = 'translate3d(0,' + ((1 - te) * 28).toFixed(2) + 'px,0)';
     }
     it.links.forEach(function (a, i) {
-      var tl = seg(p, 0.55 + i * 0.07, 0.3);
+      var tl = seg(p, 0.7 + i * 0.05, 0.2);
       a.style.opacity = tl.toFixed(3);
       a.style.transform = 'translate3d(0,' + ((1 - tl) * 16).toFixed(2) + 'px,0)';
     });
@@ -98,18 +101,34 @@
     it.glow.style.background = 'radial-gradient(520px circle at ' + it.gx.toFixed(2) + '% ' + it.gy.toFixed(2) + '%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%)';
   }
 
-  function measure() {
-    var vh = window.innerHeight;
-    var maxScroll = document.documentElement.scrollHeight - vh;
+  // The section above, which stays pinned while the circle grows over it
+  function under(it) { return it.box && it.box.previousElementSibling; }
+
+  /* The footer is one screen tall. Its wrapper is pulled up over the last screen and
+     made two screens tall, so the footer can stick in place while it opens. The page
+     ends up exactly as long as before. The footer gets an explicit height because
+     its own is a percentage of that wrapper. */
+  function shown(it) { return it.box && it.view.offsetParent; } // not a hidden breakpoint
+
+  function layout() {
+    var h = window.innerHeight;
     items.forEach(function (it) {
-      if (!it.card.offsetParent) return; // hidden breakpoint variant
-      var r = it.card.getBoundingClientRect();
-      // Where the card's top sits when the page is scrolled all the way down.
-      var topAtEnd = r.top - (maxScroll - window.scrollY);
-      // 0 when the card's top reaches the bottom of the screen; 1 after ~85% of a screen,
-      // or at the very bottom of the page if that comes first, so it always finishes.
-      var distance = Math.max(1, Math.min(vh * 0.85, vh - topAtEnd));
-      it.target = clamp((vh - r.top) / distance);
+      if (!shown(it)) return;
+      var prev = under(it);
+      it.box.style.height = 2 * h + 'px';
+      it.box.style.marginTop = -h + 'px';
+      it.view.style.height = h + 'px';
+      it.view.style.top = '0px';
+      if (prev) prev.style.top = Math.min(0, h - prev.offsetHeight) + 'px';
+    });
+  }
+
+  function measure() {
+    var h = window.innerHeight;
+    items.forEach(function (it) {
+      if (!shown(it)) return;
+      // 0 when the section above has fully scrolled in, 1 at the bottom of the page
+      it.target = clamp(-it.box.getBoundingClientRect().top / h);
     });
   }
 
@@ -132,21 +151,6 @@
       it.gOn += (it.gOnT - it.gOn) * ko;
       if (Math.abs(it.target - it.cur) < 0.0005) it.cur = it.target; else moving = true;
       if (Math.abs(it.gtx - it.gx) > 0.05 || Math.abs(it.gty - it.gy) > 0.05 || Math.abs(it.gOnT - it.gOn) > 0.005) moving = true;
-      // Fire CSS transition once card is fully revealed; reset if user scrolls away
-      if (!it.pinned && it.target >= 1 && it.cur >= 0.98) {
-        it.pinned = true;
-        var easing = 'cubic-bezier(.22,1,.36,1)';
-        it.card.style.transition = 'border-top-left-radius .7s ' + easing + ', border-top-right-radius .7s ' + easing;
-        it.card.style.borderTopLeftRadius = it.card.style.borderTopRightRadius = '0px';
-        if (it.social) {
-          it.social.style.transition = 'border-bottom-left-radius .7s ' + easing + ', border-bottom-right-radius .7s ' + easing;
-          it.social.style.borderBottomLeftRadius = it.social.style.borderBottomRightRadius = '0px';
-        }
-      } else if (it.pinned && it.target < 0.9) {
-        it.pinned = false;
-        it.card.style.transition = '';
-        if (it.social) it.social.style.transition = '';
-      }
       render(it);
     });
     if (moving) kick(); else last = 0;
@@ -158,8 +162,18 @@
     return;
   }
   document.documentElement.classList.add('fx-footer');
+  circle = true;
+  items.forEach(function (it) {
+    if (!it.box) return;
+    it.box.classList.add('fx-circle');
+    it.view.classList.add('fx-view');
+    if (under(it)) under(it).classList.add('fx-under');
+  });
+  layout();
   measure();
   items.forEach(function (it) { it.cur = it.target; render(it); });
   window.addEventListener('scroll', function () { measure(); kick(); }, { passive: true });
-  window.addEventListener('resize', function () { measure(); kick(); });
+  function relayout() { layout(); measure(); kick(); }
+  window.addEventListener('resize', relayout);
+  window.addEventListener('load', relayout);
 })();

@@ -21,3 +21,22 @@
 .framer-1dimr08 .framer-1sl1y4l a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .45s cubic-bezier(.22,1,.36,1); text-decoration: none; }
 .framer-1dimr08 .framer-1sl1y4l a:hover,
 .framer-1dimr08 .framer-1sl1y4l a:focus-visible { background-size: 100% 2px; }
+
+/* Circle reveal (see footer.js): the footer sticks to the screen while it opens, over
+   the section above, which stays pinned underneath. */
+.fx-circle { z-index: 3; pointer-events: none; }
+.fx-view { position: sticky !important; pointer-events: auto; }
+.fx-under { position: sticky !important; }
+.fx-circle .framer-1dimr08, .fx-circle .framer-1dnbmn { border-radius: 0 !important; }
+.fx-circle .framer-1dimr08 { transform: none !important; }
+
+/* The same square grid as the intro and the page, in white over the purple (on top, so
+   one grid runs across the card and the social bar; on white text it can't be seen). */
+.framer-1obbgbi { position: relative; }
+.framer-1obbgbi::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
