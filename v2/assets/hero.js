@@ -103,6 +103,7 @@
       '</div>'                                           +
     '</div>';
   document.body.appendChild(curtain);
+  curtain.style.opacity = '0';
 
   var p1 = curtain.querySelector('.hc-phase1');
   var p2 = curtain.querySelector('.hc-phase2');
@@ -116,10 +117,13 @@
   rvs[2].style.transform = 'translateY(110%)';
   rvs[2].style.opacity   = '0';
 
+  var D = 5200; /* curtain start delay */
+  setTimeout(function () { curtain.style.transition = 'opacity 0.3s ease'; curtain.style.opacity = '1'; }, D);
+
   /* ── Phase 1: Hello (pause) → meet → Marta right after ── */
-  setTimeout(function () { words[0].classList.add('hc-in'); }, 150);  /* Hello, */
-  setTimeout(function () { words[1].classList.add('hc-in'); }, 450);  /* meet   */
-  setTimeout(function () { words[2].classList.add('hc-in'); }, 600);  /* Marta  */
+  setTimeout(function () { words[0].classList.add('hc-in'); }, D + 150);  /* Hello, */
+  setTimeout(function () { words[1].classList.add('hc-in'); }, D + 450);  /* meet   */
+  setTimeout(function () { words[2].classList.add('hc-in'); }, D + 600);  /* Marta  */
 
   /* ── Roller helpers ── */
   function enterRv(el) {
@@ -152,7 +156,7 @@
   setTimeout(function () {
     p1.style.transition = 'opacity 0.3s ease';
     p1.style.opacity    = '0';
-  }, 1500);
+  }, D + 1500);
 
   setTimeout(function () {
     p1.style.visibility = 'hidden';
@@ -165,7 +169,7 @@
 
     setTimeout(function () { exitRv(rvs[0]); enterRv(rvs[1]); }, 900);  /* builds  */
     setTimeout(function () { exitRv(rvs[1]); enterRv(rvs[2]); }, 1800); /* ships   */
-  }, 1800);
+  }, D + 1800);
 
   /* Photo rises from below; on desktop pauses centred then slides right */
   setTimeout(function () {
@@ -221,7 +225,7 @@
       }
       curtain.addEventListener('transitionend', onDone);
     }, 200);
-  }, 4050);
+  }, D + 4050);
 
   setupReveal();
 
