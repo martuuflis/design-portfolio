@@ -163,8 +163,8 @@
     rvs[0].style.transition = 'opacity 0.35s ease';
     rvs[0].style.opacity    = '1';
 
-    setTimeout(function () { exitRv(rvs[0]); enterRv(rvs[1]); }, 900);  /* builds  */
-    setTimeout(function () { exitRv(rvs[1]); enterRv(rvs[2]); }, 1800); /* ships   */
+    setTimeout(function () { exitRv(rvs[0]); enterRv(rvs[1]); }, 1500); /* builds  */
+    setTimeout(function () { exitRv(rvs[1]); enterRv(rvs[2]); }, 2500); /* ships   */
   }, 1800);
 
   /* Photo rises from below; on desktop pauses centred then slides right */
@@ -221,7 +221,7 @@
       }
       curtain.addEventListener('transitionend', onDone);
     }, 200);
-  }, 4500);
+  }, 5300);
 
   setupReveal();
 
