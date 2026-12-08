@@ -40,6 +40,19 @@
     });
   });
 
+  // All cards need the same height: at the end of the list a taller one is pushed up
+  // first and pokes out above the card covering it.
+  function equalize() {
+    cards.forEach(function (c) { c.style.minHeight = ''; });
+    var shown = cards.filter(function (c) { return c.getClientRects().length; });
+    var tallest = Math.max.apply(null, shown.map(function (c) { return c.offsetHeight; }));
+    shown.forEach(function (c) { c.style.minHeight = tallest + 'px'; });
+  }
+  equalize();
+  window.addEventListener('resize', equalize);
+  window.addEventListener('load', equalize);
+  if (document.fonts) document.fonts.ready.then(equalize);
+
   // Stacked deck: the cards are sticky (each one sticks a bit lower than the last).
   // As the next card slides up over a card, that card sinks back: it shrinks, tilts
   // away and fans out slightly, alternating sides.
