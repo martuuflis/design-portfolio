@@ -4,7 +4,7 @@
   /* A reload starts at the top so the intro is seen; back/forward keeps its position. */
   var nav = performance.getEntriesByType('navigation')[0];
   var reloaded = nav && nav.type === 'reload';
-  history.scrollRestoration = reloaded ? 'manual' : 'auto';
+  history.scrollRestoration = reloaded || window.mxReturning ? 'manual' : 'auto';
   if (reloaded) {
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -39,6 +39,15 @@
   if (!s1) { setupReveal(); return; }
 
   if (reduced) { s1.classList.add('hero-ready'); setupReveal(); return; }
+
+  /* Back from a case study (see assets/return.js): final state, no curtain. */
+  if (window.mxReturning) {
+    s1.classList.add('hero-ready');
+    [].forEach.call(document.querySelectorAll('[data-reveal]'), function (el) { el.classList.add('is-visible'); });
+    var live = s1.querySelector('[data-h="photo"] .hero-photo-wrap');
+    if (live) { live.classList.add('hp-live'); tilt(live); }
+    return;
+  }
 
   /* Layout settles invisibly under the curtain */
   s1.classList.add('hero-ready');
