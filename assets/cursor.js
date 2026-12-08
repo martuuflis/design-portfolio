@@ -93,6 +93,12 @@
     var on = isInteractive(e.target);
     wrap.classList.toggle('is-hover', on);
     hring.classList.toggle('is-on', on);
+    // white cursor over the purple footer
+    var footer = e.target.closest && e.target.closest('.framer-1dimr08, .framer-1dnbmn');
+    [wrap, hring, burst].forEach(function (el) {
+      if (footer) el.style.setProperty('--mx-accent', '#fff');
+      else el.style.removeProperty('--mx-accent');
+    });
   });
 
   document.addEventListener('mouseleave', function () {

@@ -16,7 +16,7 @@
   position: absolute;
   top: 0; left: 0;
   border-radius: 50%;
-  background: rgb(137, 74, 201);
+  background: var(--mx-accent, rgb(137, 74, 201));
   transition: opacity 0.18s ease-in-out;
 }
 .mx-trail-dot:nth-child(1) { width: 12px;  height: 12px;  opacity: 0.85; }
@@ -99,8 +99,10 @@
   -webkit-text-fill-color: #fff;
   text-shadow: none;
 }
-/* purple footer: switch to pink so the highlight stays visible */
+/* purple footer: inverted, white highlight with purple text */
 .framer-1dimr08::selection, .framer-1dimr08 ::selection,
 .framer-1dnbmn::selection, .framer-1dnbmn ::selection {
-  background: #b53868;
+  background: #fff;
+  color: #572885;
+  -webkit-text-fill-color: #572885;
 }

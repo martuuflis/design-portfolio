@@ -77,10 +77,13 @@
       it.card.style.borderTopLeftRadius = it.card.style.borderTopRightRadius = radius.toFixed(1) + 'px';
       if (it.social) { it.social.style.borderBottomLeftRadius = it.social.style.borderBottomRightRadius = '32px'; }
     }
+    var landed = true;
     it.words.forEach(function (w, i) {
       var t = seg(p, 0.2 + i * 0.09, 0.4);
+      if (t < 1) landed = false;
       w.style.transform = 'translate3d(0,' + ((1 - t) * 110).toFixed(2) + '%,0) rotate(' + ((1 - t) * 6).toFixed(2) + 'deg)';
     });
+    it.card.classList.toggle('fx-landed', landed);
     if (it.email) {
       var te = seg(p, 0.5, 0.4);
       it.email.style.opacity = te.toFixed(3);

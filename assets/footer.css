@@ -10,6 +10,9 @@
 
 .fx-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
 .fx-word > span { display: inline-block; transform-origin: 0 100%; will-change: transform; }
+/* Once the words have landed, drop the masks: as boxes they make a selection
+   highlight taller on the spaces than on the words. */
+.fx-landed .fx-word, .fx-landed .fx-word > span { display: inline; overflow: visible; padding: 0; margin: 0; will-change: auto; }
 
 .fx-footer .framer-1dimr08 .framer-1sl1y4l { will-change: transform, opacity; }
 .fx-footer .framer-1dnbmn a { display: inline-block; will-change: transform, opacity; }

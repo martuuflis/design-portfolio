@@ -37,7 +37,7 @@
   // style lines
   var lines = burst.querySelectorAll('line');
   lines.forEach(function (l) {
-    l.style.stroke = 'rgb(137,74,201)';
+    l.style.stroke = 'var(--mx-accent, rgb(137,74,201))';
     l.style.strokeWidth = '2.5';
     l.style.strokeLinecap = 'round';
   });
@@ -48,8 +48,8 @@
   hring.className = 'mx-hring';
   hring.setAttribute('aria-hidden', 'true');
   hring.innerHTML = '<svg viewBox="0 0 46 46">' +
-    '<circle cx="23" cy="23" r="21" fill="none" stroke="rgb(137,74,201)" stroke-width="4.35"/>' +
-    '<circle cx="23" cy="23" r="4.35" fill="rgb(137,74,201)"/>' +
+    '<circle cx="23" cy="23" r="21" fill="none" style="stroke:var(--mx-accent, rgb(137,74,201))" stroke-width="4.35"/>' +
+    '<circle cx="23" cy="23" r="4.35" style="fill:var(--mx-accent, rgb(137,74,201))"/>' +
     '</svg>';
   document.body.appendChild(hring);
 
@@ -93,6 +93,12 @@
     var on = isInteractive(e.target);
     wrap.classList.toggle('is-hover', on);
     hring.classList.toggle('is-on', on);
+    // white cursor over the purple footer
+    var footer = e.target.closest && e.target.closest('.framer-1dimr08, .framer-1dnbmn');
+    [wrap, hring, burst].forEach(function (el) {
+      if (footer) el.style.setProperty('--mx-accent', '#fff');
+      else el.style.removeProperty('--mx-accent');
+    });
   });
 
   document.addEventListener('mouseleave', function () {
