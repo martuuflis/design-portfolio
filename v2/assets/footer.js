@@ -1,6 +1,7 @@
-/* Footer reveal: scroll-linked, smoothed animation for the "Let's work together!" card.
+/* Used by the V2 home and by the project pages at the root.
+   Footer reveal: scroll-linked, smoothed animation for the "Let's work together!" card.
    - the footer opens from a purple circle at the bottom of the screen and grows to
-     fill it, over the section above, which stays put
+     fill it, on top of the page, which stays completely still underneath
    - heading words rise one by one from behind a mask
    - email and social links follow, staggered
    - a soft glow follows the pointer across the card */
@@ -53,7 +54,7 @@
     var it = {
       card: card, root: root,
       view: root.parentElement, // the whole footer as one block: pinned and clipped
-      box: card.closest('.framer-c2a57b-container'),
+      box: card.closest('.framer-c2a57b-container, .framer-a2k7h0-container'), // home, projects
       words: heading ? splitWords(heading) : [],
       email: emailWrap,
       social: social,
@@ -101,8 +102,20 @@
     it.glow.style.background = 'radial-gradient(520px circle at ' + it.gx.toFixed(2) + '% ' + it.gy.toFixed(2) + '%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%)';
   }
 
-  // The section above, which stays pinned while the circle grows over it
-  function under(it) { return it.box && it.box.previousElementSibling; }
+  /* Nothing on the page may move while the circle grows over it. So every section
+     that shows on the last screen is pinned where it is at that moment, not only the
+     one right above the footer (which is often shorter than the screen). */
+  function freeze(it, h) {
+    var blocks = [].filter.call(it.box.parentElement.children, function (el) { return el !== it.box; });
+    blocks.forEach(function (el) { el.classList.remove('fx-under'); el.style.top = ''; }); // measure unpinned
+    var end = it.box.getBoundingClientRect().top + h; // where the page content ends
+    blocks.map(function (el) { return { el: el, r: el.getBoundingClientRect(), pos: getComputedStyle(el).position }; })
+      .forEach(function (b) {
+        if (!b.r.height || b.pos === 'absolute' || b.pos === 'fixed' || b.r.bottom <= end - h + 1) return;
+        b.el.classList.add('fx-under');
+        b.el.style.top = (h - (end - b.r.top)) + 'px';
+      });
+  }
 
   /* The footer is one screen tall. Its wrapper is pulled up over the last screen and
      made two screens tall, so the footer can stick in place while it opens. The page
@@ -114,12 +127,11 @@
     var h = window.innerHeight;
     items.forEach(function (it) {
       if (!shown(it)) return;
-      var prev = under(it);
       it.box.style.height = 2 * h + 'px';
       it.box.style.marginTop = -h + 'px';
       it.view.style.height = h + 'px';
       it.view.style.top = '0px';
-      if (prev) prev.style.top = Math.min(0, h - prev.offsetHeight) + 'px';
+      freeze(it, h);
     });
     alignGrid();
   }
@@ -181,7 +193,10 @@
     if (!it.box) return;
     it.box.classList.add('fx-circle');
     it.view.classList.add('fx-view');
-    if (under(it)) under(it).classList.add('fx-under');
+    // overflow:hidden on any wrapper would stop the sticking; clip looks the same
+    for (var el = it.box.parentElement; el && el !== document.body; el = el.parentElement) {
+      if (getComputedStyle(el).overflowY === 'hidden') el.style.overflow = 'clip';
+    }
   });
   layout();
   measure();
@@ -190,4 +205,11 @@
   function relayout() { layout(); measure(); kick(); }
   window.addEventListener('resize', relayout);
   window.addEventListener('load', relayout);
+  // images or fonts arriving late change section heights: pin them again
+  if (window.ResizeObserver) {
+    var again = new ResizeObserver(relayout);
+    items.forEach(function (it) {
+      if (it.box) [].forEach.call(it.box.parentElement.children, function (el) { if (el !== it.box) again.observe(el); });
+    });
+  }
 })();
