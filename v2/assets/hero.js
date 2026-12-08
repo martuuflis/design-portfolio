@@ -165,7 +165,7 @@
        2800  designs rolls in
        3800  builds replaces designs
        4800  ships replaces builds
-       5600  zoom into the dot of the "i" (0.6s), which opens onto the hero
+       5600  zoom into the dot of the "i" (0.5s), which opens onto the hero
   ── */
   setTimeout(function () {
     p1.style.transition = 'opacity 0.3s ease';
@@ -184,7 +184,7 @@
 
   /* ── Zoom into the dot of the "i": it is a window onto the hero, and it grows until
      the window is the whole screen ── */
-  var ZOOM = 600;
+  var ZOOM = 500;
 
   /* Where the dot sits and how big it is, in px relative to the glyph's origin and
      baseline. Found by drawing the letter large and reading its topmost blob of ink. */
@@ -234,6 +234,9 @@
 
     var cs = getComputedStyle(el);
     var dot = findDot({ weight: cs.fontWeight, size: cs.fontSize, family: cs.fontFamily });
+    /* The window takes the dot's place: drop the painted dot (dotless i), or its blur
+       would leave a glow around the circle */
+    ch.textContent = '\u0131';
     return {
       x: ch.getBoundingClientRect().left + dot.x,
       y: base.getBoundingClientRect().top + dot.y,
@@ -243,6 +246,13 @@
 
   function zoom() {
     var stage = curtain.querySelector('.hc-stage');
+    /* A slow or background tab can run the word roll late: settle on the last word
+       before measuring where its dot is */
+    [].forEach.call(rvs, function (rv, i) {
+      rv.style.transition = 'none';
+      rv.style.transform = i === 2 ? 'translateY(0)' : 'translateY(-110%)';
+      rv.style.opacity = i === 2 ? '1' : '0';
+    });
     var t = dotTarget(rvs[2]);
     var vw = window.innerWidth, vh = window.innerHeight;
     var end = 1.03 * Math.sqrt(vw * vw + vh * vh) / 2 / t.r; /* circle reaches the corners */
@@ -252,16 +262,20 @@
     function frame(now) {
       if (!start) start = now;
       var p = Math.min(1, (now - start) / ZOOM);
-      /* Ease in and out (cubic) on the zoom level itself: it gathers speed, whips
-         through the middle and settles, with the drift to the centre in step */
-      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2;
+      /* Ease in only (cubic) on the zoom level itself: it keeps gathering speed until
+         the circle has swallowed the screen, with no braking. The drift to the centre
+         keeps in step. */
+      var e = p * p * p;
       var s = Math.pow(end, e);
       var dx = (vw / 2 - t.x) * e, dy = (vh / 2 - t.y) * e;
       stage.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
       /* The letters fade out on the zoom's own curve, so both speed up together; they
-         are gone at 40% of the time. The grid behind stays put. */
-      var seen = Math.max(0, 1 - e / 0.26);
+         are gone at 0.42s. The grid behind stays put. */
+      var seen = Math.max(0, 1 - e / Math.pow(420 / ZOOM, 3)); /* cubed, as e is */
       stage.style.opacity = seen;
+      /* ...and blur as they go, up to 14px on screen. The filter is applied before the
+         zoom scales the stage, hence the division. */
+      stage.style.filter = 'blur(' + (14 * (1 - seen) / s) + 'px)';
       stage.style.visibility = seen ? 'visible' : 'hidden';
       /* Cut the same circle out of the whole curtain, so the hero shows through it */
       var r = t.r * s * 1.02;

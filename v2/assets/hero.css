@@ -550,6 +550,12 @@ html.hc-boot body::before { content: ''; position: fixed; inset: 0; z-index: 999
   margin-bottom: 0.08em;
 }
 
+/* Phones: the phrase doesn't fit on one line, so it wraps inside side margins */
+@media (max-width: 767px) {
+  .hc-phase2 { width: calc(100% - 48px); white-space: normal; }
+  .hc-phrase { text-wrap: balance; line-height: 1.1; }
+}
+
 /* Clip window for the rolling words */
 .hc-roller-wrap {
   height: 1.1em;
