@@ -419,7 +419,7 @@
 .section-heading {
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
-  font-size: min(115px, 14vw);
+  font-size: min(100px, 12vw);
   letter-spacing: -0.02em;
   line-height: 1;
   color: #7034ac;
