@@ -483,6 +483,10 @@ html.hc-boot body::before { content: ''; position: fixed; inset: 0; z-index: 999
   z-index: 1000;
   overflow: hidden;
   background-color: #000;
+  background-image:
+    linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+  background-size: 24px 24px;
   pointer-events: none;
 }
 
