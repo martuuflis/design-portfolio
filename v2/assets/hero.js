@@ -221,7 +221,7 @@
       }
       curtain.addEventListener('transitionend', onDone);
     }, 200);
-  }, 4050);
+  }, 5200);
 
   setupReveal();
 
