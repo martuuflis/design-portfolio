@@ -91,3 +91,16 @@
   transition: rotate 0.22s ease;
 }
 .mx-burst.is-on g { rotate: 0deg; }
+
+/* text selection — brand colours, white text (appearance only) */
+::selection {
+  background: #7034ac;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  text-shadow: none;
+}
+/* purple footer: switch to pink so the highlight stays visible */
+.framer-1dimr08::selection, .framer-1dimr08 ::selection,
+.framer-1dnbmn::selection, .framer-1dnbmn ::selection {
+  background: #b53868;
+}
