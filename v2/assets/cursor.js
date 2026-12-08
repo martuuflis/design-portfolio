@@ -54,7 +54,9 @@
   document.body.appendChild(hring);
 
   function isInteractive(el) {
-    return el && el.closest && !!el.closest('a,button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]');
+    if (!el || !el.closest) return false;
+    if (el.closest('a,button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]')) return true;
+    return window.getComputedStyle(el).cursor === 'pointer';
   }
 
   var mx = -999, my = -999, active = false, isDown = false, clickScale = 1;
