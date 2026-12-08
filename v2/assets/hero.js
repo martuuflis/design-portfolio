@@ -27,7 +27,7 @@
       var vh = window.innerHeight;
       [].forEach.call(els, function (el) {
         /* Fade starts at 80% of the viewport and spans 3.5 lines, so 3 are blurred at a time */
-        var p = (vh * 0.8 - el.getBoundingClientRect().top) / (el.offsetHeight * 3.5);
+        var p = (vh * 0.8 - el.getBoundingClientRect().top) / (parseFloat(getComputedStyle(el).fontSize) * 1.23 * 3.5);
         p = p < 0 ? 0 : p > 1 ? 1 : p;
         el.style.opacity = p.toFixed(3);
         /* 3px blur held until 85%, gone by 87%; the CSS transition smooths the snap */

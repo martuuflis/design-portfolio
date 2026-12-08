@@ -31,6 +31,11 @@
   wrap.appendChild(section);
   document.documentElement.classList.add('tm-pinned');
 
+  // The next block (methodology) slides up over the pinned testimonials.
+  var next = document.getElementById('process');
+  next = next && next.closest('.framer-1awhxet');
+  if (next) next.classList.add('tm-over');
+
   var dist = 0, target = 0, cur = 0;
 
   function layout() {
@@ -48,7 +53,12 @@
     }
     section.style.top = Math.round(top) + 'px';
     // Plus a short rest after the last card arrives before the page moves on.
-    wrap.style.height = (h + dist + (dist ? Math.round(vh * 0.2) : 0)) + 'px';
+    var rest = dist ? Math.round(vh * 0.2) : 0;
+    // Extra room so the section stays put while the next block rises from the bottom
+    // edge and covers it; the negative margin pulls that block up over this room.
+    var cover = next ? Math.round(Math.max(vh, top + h)) : 0;
+    if (next) next.style.marginTop = -cover + 'px';
+    wrap.style.height = Math.round((next ? vh - top + cover : h) + dist + rest) + 'px';
     measure(); cur = target; apply();
   }
 

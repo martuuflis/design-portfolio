@@ -53,6 +53,20 @@
   window.addEventListener('load', equalize);
   if (document.fonts) document.fonts.ready.then(equalize);
 
+  // The pinned heading sits behind the cards. Hide it once the first one has covered it,
+  // so it doesn't peek out around the rest of the stack.
+  var title = work.querySelector('.section-heading');
+  function coverTitle() {
+    var first = cards.filter(function (c) { return c.getClientRects().length; })[0];
+    if (!title || !first) return;
+    var holder = first.closest('[class*="-container"]') || first;
+    var line = Math.max(title.getBoundingClientRect().top, parseFloat(getComputedStyle(holder).top) || 0);
+    title.style.visibility = first.getBoundingClientRect().top <= line + 1 ? 'hidden' : '';
+  }
+  window.addEventListener('scroll', coverTitle, { passive: true });
+  window.addEventListener('resize', coverTitle);
+  coverTitle();
+
   // Stacked deck: the cards are sticky (each one sticks a bit lower than the last).
   // As the next card slides up over a card, that card sinks back: it shrinks, tilts
   // away and fans out slightly, alternating sides.

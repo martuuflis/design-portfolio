@@ -49,6 +49,10 @@
 /* Mobile: image on top, text below */
 #work a.pc-card.framer-v-nhbdx1 .framer-jkqw7i { padding: 24px 24px 28px !important; gap: 20px !important; }
 #work a.pc-card.framer-v-nhbdx1 .pc-media { border-radius: 20px 20px 0 0 !important; }
+/* Cards are padded to one height (projects.js): the image takes up the spare space,
+   so shorter texts don't leave a hole at the bottom. */
+#work a.pc-card.framer-v-nhbdx1 .pc-media { flex: 1 0 auto !important; }
+#work a.pc-card.framer-v-nhbdx1 .pc-media img { object-fit: cover !important; }
 /* Desktop: the image fills the card's full height (no sliver when the text is taller).
    Its natural aspect ratio stays the minimum, and it stretches with the card. */
 #work a.pc-card.framer-v-5ia2ka { align-items: stretch !important; }
