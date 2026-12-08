@@ -477,15 +477,15 @@ html.hc-boot body::before { content: ''; position: fixed; inset: 0; z-index: 999
 
 .hero-curtain {
   --hero-ink: #fff;
-  --hero-mute: rgba(255,255,255,.55);
+  --hero-mute: #7c7c7c; /* "meet": a solid grey, so the grid never shows through */
   position: fixed;
   inset: 0;
   z-index: 1000;
   overflow: hidden;
   background-color: #000;
   background-image:
-    linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+    linear-gradient(rgba(255,255,255,var(--hc-grid, .09)) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,var(--hc-grid, .09)) 1px, transparent 1px);
   background-size: 24px 24px;
   pointer-events: none;
 }
@@ -527,7 +527,7 @@ html.hc-boot body::before { content: ''; position: fixed; inset: 0; z-index: 999
   color: var(--hero-ink);
 }
 .hc-meet {
-  font-size: clamp(2.5rem, 7.5vw, 7.5rem);
+  font-size: clamp(2rem, 6vw, 6rem);
   color: var(--hero-mute);
   margin-bottom: 0.08em;
 }

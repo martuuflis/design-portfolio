@@ -252,15 +252,17 @@
     function frame(now) {
       if (!start) start = now;
       var p = Math.min(1, (now - start) / ZOOM);
-      /* Ease in and out (cubic) on the zoom level itself: it gathers speed, whips
-         through the middle and settles, with the drift to the centre in step */
-      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2;
+      /* A gentle ease in and out (sine) on the zoom level itself: no frame jumps much
+         further than its neighbours. The drift to the centre keeps in step. */
+      var e = (1 - Math.cos(Math.PI * p)) / 2;
       var s = Math.pow(end, e);
       var dx = (vw / 2 - t.x) * e, dy = (vh / 2 - t.y) * e;
       stage.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
-      /* Drop the letters once we are past them: drawing them dozens of times bigger
-         stalls the browser for a moment right at the end */
-      var seen = Math.min(1, Math.max(0, (40 - s) / 25));
+      /* The letters dissolve little by little on the zoom's own curve, reaching 0 halfway
+         through. The grid goes first: left on, its lines show through the fading
+         letters and look brighter than the rest. */
+      var seen = Math.max(0, 1 - e / 0.5);
+      curtain.style.setProperty('--hc-grid', 0.09 * Math.max(0, 1 - e / 0.12));
       stage.style.opacity = seen;
       stage.style.visibility = seen ? 'visible' : 'hidden';
       /* Cut the same circle out of the whole curtain, so the hero shows through it */
