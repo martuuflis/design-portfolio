@@ -12,12 +12,21 @@
   /* V2 only: "MARTA" returns home through a circle that grows from the top-left corner
      (like the intro's circle). It covers the case study, then opens again on the home. */
   var DUR = 480;
-  var TINT = '#c7dbe4', GRID = 'rgba(35,47,52,.08)'; /* the page's blue-grey family */
+  var TINT = '#c7dbe4', GRID = 'rgba(255,255,255,.16)';
+  /* The circle takes the case study's own accent (--mx-accent: pink on 30 Circles, blue on
+     the others). header.js can override it inline with white, so read the real value. */
+  function accent() {
+    var r = document.documentElement, inline = r.style.getPropertyValue('--mx-accent');
+    r.style.removeProperty('--mx-accent');
+    var v = getComputedStyle(r).getPropertyValue('--mx-accent').trim();
+    if (inline) r.style.setProperty('--mx-accent', inline);
+    return v || '#c7dbe4';
+  }
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
-  function curtain() {
+  function curtain(tint) {
     var d = document.createElement('div');
     d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-color:' + TINT + ';' +
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-color:' + (tint || TINT) + ';' +
       'background-image:linear-gradient(' + GRID + ' 1px,transparent 1px),' +
       'linear-gradient(90deg,' + GRID + ' 1px,transparent 1px);background-size:24px 24px';
     return d;
@@ -50,8 +59,8 @@
       write(FLAG, '1');
       var go = function () { location.assign(home.path + (m[2] || '')); };
       if (m[2] || reduced() || !/\/v2\//.test(home.path)) return go();
-      write(WIPE, '1');
-      var c = curtain();
+      write(WIPE, accent());
+      var c = curtain(read(WIPE));
       c.style.clipPath = c.style.webkitClipPath = 'circle(0px at 0 0)';
       document.documentElement.appendChild(c);
       run(c, go, true);
@@ -74,10 +83,10 @@
   window.mxReturning = true; // read by v2/assets/hero.js to skip the curtain
 
   // Arrived through the circle: start covered, then open the circle from the top-left.
-  var wipe = read(WIPE) === '1';
+  var wipe = read(WIPE);
   try { sessionStorage.removeItem(WIPE); } catch (e) {}
   if (wipe && flagged && !reduced()) {
-    var cover = curtain();
+    var cover = curtain(wipe);
     document.documentElement.appendChild(cover);
     var open = function () {
       var started = false;
