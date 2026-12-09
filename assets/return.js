@@ -15,10 +15,11 @@
       var a = e.target.closest && e.target.closest('a');
       var href = a && a.getAttribute('href');
       var home = saved();
-      if ((href !== './' && href !== 'v2/') || !home) return;
+      var m = href && href.match(/^(\.\/|v2\/)(#[\w-]+)?$/);
+      if (!m || !home) return;
       e.preventDefault();
       write(FLAG, '1');
-      location.assign(home.path);
+      location.assign(home.path + (m[2] || ''));
     }, true);
     return;
   }
@@ -52,7 +53,12 @@
   ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (type) {
     window.addEventListener(type, function () { stopped = true; }, { passive: true, once: true });
   });
-  function restore() { if (!stopped) window.scrollTo({ top: home.y, behavior: 'instant' }); }
+  // Coming from a section link (#work, #process): land on that section, not the old position.
+  function restore() {
+    if (stopped) return;
+    var target = location.hash && document.getElementById(location.hash.slice(1));
+    window.scrollTo({ top: target ? target.getBoundingClientRect().top + window.scrollY : home.y, behavior: 'instant' });
+  }
   document.addEventListener('DOMContentLoaded', restore);
   window.addEventListener('load', restore);
   [100, 300, 700, 1200].forEach(function (ms) { setTimeout(restore, ms); });
