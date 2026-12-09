@@ -157,7 +157,11 @@
     items.forEach(function (it) {
       if (!shown(it)) return;
       // 0 when the section above has fully scrolled in, 1 at the bottom of the page
-      it.target = clamp(-it.box.getBoundingClientRect().top / h);
+      var raw = clamp(-it.box.getBoundingClientRect().top / h);
+      // Cushion: the first part of the scroll opens nothing (the section above can be read
+      // in peace), then the circle eases in slowly and only picks up speed towards the end.
+      var q = clamp((raw - 0.3) / 0.7);
+      it.target = q * q * (3 - 2 * q);
     });
   }
 
@@ -169,7 +173,7 @@
     var dt = last ? Math.min(now - last, 100) : 16;
     last = now;
     var moving = false;
-    var k = follow(dt, 130);  // scroll smoothing (ms): lower = snappier, higher = silkier
+    var k = follow(dt, 190);  // scroll smoothing (ms): lower = snappier, higher = silkier
     var kg = follow(dt, 100); // glow position
     var ko = follow(dt, 160); // glow fade
     items.forEach(function (it) {
