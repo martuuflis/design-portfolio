@@ -11,14 +11,15 @@
 
   /* V2 only: "MARTA" returns home through a circle that grows from the top-left corner
      (like the intro's circle). It covers the case study, then opens again on the home. */
-  var DUR = 750;
+  var DUR = 480;
+  var TINT = '#c7dbe4', GRID = 'rgba(35,47,52,.08)'; /* the page's blue-grey family */
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
   function curtain() {
     var d = document.createElement('div');
     d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-color:#000;' +
-      'background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),' +
-      'linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:24px 24px';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-color:' + TINT + ';' +
+      'background-image:linear-gradient(' + GRID + ' 1px,transparent 1px),' +
+      'linear-gradient(90deg,' + GRID + ' 1px,transparent 1px);background-size:24px 24px';
     return d;
   }
   function reach() { return Math.sqrt(innerWidth * innerWidth + innerHeight * innerHeight) * 1.02; }
@@ -82,7 +83,7 @@
       var started = false;
       var start = function () {
         if (started) return; started = true;
-        setTimeout(function () { run(cover, function () { cover.remove(); }, false); }, 120);
+        setTimeout(function () { run(cover, function () { cover.remove(); }, false); }, 60);
       };
       if (document.readyState === 'complete') start();
       else { window.addEventListener('load', start); setTimeout(start, 2500); }
