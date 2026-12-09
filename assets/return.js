@@ -9,60 +9,34 @@
   function write(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   function saved() { try { return JSON.parse(read(KEY)); } catch (e) { return null; } }
 
-  /* V2 only: "MARTA" returns home through a black circle that grows out of the link,
-     covers the case study, and then opens again on the home page, from the same point. */
-  var DUR = 420;
-  var EASE = 'cubic-bezier(.65,0,.35,1)';  /* ease in-out; ease() below is the same curve */
-  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  /* distance from the origin to the farthest corner, so the circle always covers the screen */
-  function reach(ox, oy) {
-    var dx = Math.max(ox, innerWidth - ox), dy = Math.max(oy, innerHeight - oy);
-    return Math.sqrt(dx * dx + dy * dy) * 1.02;
+  /* V2 only: "MARTA" returns home through one circular reveal that grows out of the link.
+     It uses cross-document View Transitions: the browser snapshots both pages and the
+     home page is revealed inside the circle, with no cover and no loading gap. Browsers
+     without the API (or reduced motion) just go home instantly. */
+  var DUR = 700;
+  var CAN = 'PageRevealEvent' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function circleStyle() {
+    var st = document.createElement('style');
+    st.textContent = '@view-transition { navigation: auto; }' +
+      '@keyframes mx-reveal { from { clip-path: circle(0px at var(--mx-x) var(--mx-y)); }' +
+      ' to { clip-path: circle(var(--mx-r) at var(--mx-x) var(--mx-y)); } }' +
+      '::view-transition-group(root), ::view-transition-image-pair(root) { animation: none; }' +
+      '::view-transition-old(root) { animation: none; mix-blend-mode: normal; }' +
+      '::view-transition-new(root) { mix-blend-mode: normal; animation: mx-reveal ' + DUR +
+      'ms cubic-bezier(.76, 0, .24, 1) both; }';
+    document.head.appendChild(st);
   }
-  /* The same black grid as the intro curtain. */
-  var BG = 'background-color:#000;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),' +
-    'linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:24px 24px;';
-  function layer() {
-    var d = document.createElement('div');
-    d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;will-change:clip-path,mask-image;' + BG;
-    document.documentElement.appendChild(d);
-    return d;
+  /* Only the MARTA -> V2 home trip animates; every other navigation stays instant. */
+  function onlyWipe(e) {
+    if (e.viewTransition && !read(WIPE)) e.viewTransition.skipTransition();
   }
-  /* Both directions are driven by the Web Animations API (the browser's own frame clock)
-     over a layer that is painted once, rather than repainting it from a script each frame. */
-  var PROP = false;
-  try { CSS.registerProperty({ name: '--mx-r', syntax: '<length>', inherits: false, initialValue: '0px' }); PROP = true; } catch (e) {
-    PROP = !!(window.CSS && CSS.registerProperty && /already/i.test(String(e)));
-  }
-  function grow(o, onDone) {
-    var R = reach(o.x, o.y), d = layer(), at = ' at ' + o.x + 'px ' + o.y + 'px)';
-    d.style.clipPath = d.style.webkitClipPath = 'circle(0px' + at;
-    d.animate([{ clipPath: 'circle(0px' + at }, { clipPath: 'circle(' + R + 'px' + at }],
-      { duration: DUR, easing: EASE, fill: 'forwards' }).onfinish = onDone;
-  }
-  function cover() { return layer(); }
-  function open(el, o, onDone) {
-    var R = reach(o.x, o.y), at = o.x + 'px ' + o.y + 'px';
-    if (PROP) {
-      el.style.webkitMaskImage = el.style.maskImage =
-        'radial-gradient(circle at ' + at + ', transparent var(--mx-r), #000 calc(var(--mx-r) + 1px))';
-      el.animate([{ '--mx-r': '0px' }, { '--mx-r': R + 'px' }],
-        { duration: DUR, easing: EASE, fill: 'forwards' }).onfinish = onDone;
-      return;
-    }
-    var t0 = 0;
-    requestAnimationFrame(function frame(now) {
-      if (!t0) t0 = now;
-      var p = Math.min(1, (now - t0) / DUR), r = ease(p) * R;
-      el.style.webkitMaskImage = el.style.maskImage =
-        'radial-gradient(circle at ' + at + ', transparent ' + Math.max(0, r - 1) + 'px, #000 ' + r + 'px)';
-      if (p < 1) requestAnimationFrame(frame); else onDone();
-    });
-  }
-  function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
   if (!isHome) {
+    var h = saved();
+    if (CAN && h && /\/v2\//.test(h.path)) {
+      circleStyle();
+      window.addEventListener('pageswap', onlyWipe);
+    }
     document.addEventListener('click', function (e) {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target.closest && e.target.closest('a');
@@ -72,13 +46,11 @@
       if (!m || !home) return;
       e.preventDefault();
       write(FLAG, '1');
-      var go = function () { location.assign(home.path + (m[2] || '')); };
-      if (m[2] || reduced() || !/\/v2\//.test(home.path)) return go();
-      /* the circle grows out of the link itself (as fractions, so it survives a resize) */
-      var lr = a.getBoundingClientRect();
-      var o = { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2 };
-      write(WIPE, JSON.stringify({ x: o.x / innerWidth, y: o.y / innerHeight }));
-      grow(o, go);
+      if (CAN && !m[2] && /\/v2\//.test(home.path)) {
+        var lr = a.getBoundingClientRect();   /* the circle starts at the link itself */
+        write(WIPE, JSON.stringify({ x: lr.left + lr.width / 2, y: lr.top + lr.height / 2 }));
+      }
+      location.assign(home.path + (m[2] || ''));
     }, true);
     return;
   }
@@ -97,23 +69,22 @@
 
   window.mxReturning = true; // read by v2/assets/hero.js to skip the curtain
 
-  // Arrived through the circle: start covered, then open the circle from the link.
+  // Arrived through the circle: reveal this page inside it, from the link's position.
   var wipe = null;
   try { wipe = JSON.parse(read(WIPE)); } catch (e) {}
   try { sessionStorage.removeItem(WIPE); } catch (e) {}
-  if (wipe && flagged && !reduced()) {
-    var veil = cover(), wo = { x: wipe.x * innerWidth, y: wipe.y * innerHeight };
-    var arm = function () {
-      var started = false;
-      var start = function () {
-        if (started) return; started = true;
-        /* wait until the page has settled, so the opening isn't competing with loading work */
-        setTimeout(function () { requestAnimationFrame(function () { open(veil, wo, function () { veil.remove(); }); }); }, 150);
-      };
-      if (document.readyState === 'complete') start();
-      else { window.addEventListener('load', start); setTimeout(start, 2500); }
-    };
-    arm();
+  if (CAN && wipe && flagged) {
+    circleStyle();
+    window.addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
+    var dx = Math.max(wipe.x, innerWidth - wipe.x), dy = Math.max(wipe.y, innerHeight - wipe.y);
+    var rs = document.documentElement.style;
+    rs.setProperty('--mx-x', wipe.x + 'px');
+    rs.setProperty('--mx-y', wipe.y + 'px');
+    rs.setProperty('--mx-r', Math.sqrt(dx * dx + dy * dy) * 1.02 + 'px');
+    var clean = function () { ['--mx-x', '--mx-y', '--mx-r'].forEach(function (v) { rs.removeProperty(v); }); };
+    window.addEventListener('pagereveal', function (e) {
+      if (e.viewTransition) e.viewTransition.finished.then(clean, clean); else clean();
+    });
   }
 
   // Entrance animations jump straight to their final state while the page settles.
