@@ -14,6 +14,11 @@
 .framer-8r9qg > a {
   pointer-events: auto;
   width: auto !important;
+  /* Framer's own "appear" effect resets this link to opacity 0 / translateY(20px)
+     while scrolling, which made the name vanish the moment the bar slid back in.
+     Only the bar's slide (below) should move it. */
+  opacity: 1 !important;
+  transform: none !important;
 }
 .framer-8r9qg > a p,
 .framer-8r9qg > a .framer-text {
