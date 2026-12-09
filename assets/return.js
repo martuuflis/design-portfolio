@@ -11,7 +11,7 @@
 
   /* V2 only: "MARTA" returns home through a circle that grows from the top-left corner
      (like the intro's circle). It covers the case study, then opens again on the home. */
-  var DUR = 480;
+  var DUR = 330;
   var TINT = '#c7dbe4', GRID = 'rgba(255,255,255,.16)';
   /* The circle takes the case study's own accent (--mx-accent: pink on 30 Circles, blue on
      the others). header.js can override it inline with white, so read the real value. */
@@ -31,15 +31,19 @@
       'linear-gradient(90deg,' + GRID + ' 1px,transparent 1px);background-size:24px 24px';
     return d;
   }
-  function reach() { return Math.sqrt(innerWidth * innerWidth + innerHeight * innerHeight) * 1.02; }
-  function run(el, onDone, grow) {
-    var t0 = performance.now(), R = reach();
+  /* distance from the origin to the farthest corner, so the circle always covers the screen */
+  function reach(ox, oy) {
+    var dx = Math.max(ox, innerWidth - ox), dy = Math.max(oy, innerHeight - oy);
+    return Math.sqrt(dx * dx + dy * dy) * 1.02;
+  }
+  function run(el, onDone, grow, o) {
+    var t0 = performance.now(), R = reach(o.x, o.y), at = o.x + 'px ' + o.y + 'px';
     (function frame(now) {
       var p = Math.min(1, (now - t0) / DUR), r = ease(p) * R;
       if (grow) {
-        el.style.clipPath = el.style.webkitClipPath = 'circle(' + r + 'px at 0 0)';
+        el.style.clipPath = el.style.webkitClipPath = 'circle(' + r + 'px at ' + at + ')';
       } else {
-        var hole = 'radial-gradient(circle at 0 0, transparent ' + Math.max(0, r - 1) + 'px, #000 ' + r + 'px)';
+        var hole = 'radial-gradient(circle at ' + at + ', transparent ' + Math.max(0, r - 1) + 'px, #000 ' + r + 'px)';
         el.style.webkitMaskImage = el.style.maskImage = hole;
       }
       if (p < 1) requestAnimationFrame(frame); else onDone();
@@ -59,11 +63,14 @@
       write(FLAG, '1');
       var go = function () { location.assign(home.path + (m[2] || '')); };
       if (m[2] || reduced() || !/\/v2\//.test(home.path)) return go();
-      write(WIPE, accent());
-      var c = curtain(read(WIPE));
-      c.style.clipPath = c.style.webkitClipPath = 'circle(0px at 0 0)';
+      /* the circle grows out of the link itself (as fractions, so it survives a resize) */
+      var lr = a.getBoundingClientRect();
+      var o = { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2 };
+      write(WIPE, JSON.stringify({ c: accent(), x: o.x / innerWidth, y: o.y / innerHeight }));
+      var c = curtain(accent());
+      c.style.clipPath = c.style.webkitClipPath = 'circle(0px at ' + o.x + 'px ' + o.y + 'px)';
       document.documentElement.appendChild(c);
-      run(c, go, true);
+      run(c, go, true, o);
     }, true);
     return;
   }
@@ -83,16 +90,17 @@
   window.mxReturning = true; // read by v2/assets/hero.js to skip the curtain
 
   // Arrived through the circle: start covered, then open the circle from the top-left.
-  var wipe = read(WIPE);
+  var wipe = null;
+  try { wipe = JSON.parse(read(WIPE)); } catch (e) {}
   try { sessionStorage.removeItem(WIPE); } catch (e) {}
   if (wipe && flagged && !reduced()) {
-    var cover = curtain(wipe);
+    var cover = curtain(wipe.c), wo = { x: wipe.x * innerWidth, y: wipe.y * innerHeight };
     document.documentElement.appendChild(cover);
     var open = function () {
       var started = false;
       var start = function () {
         if (started) return; started = true;
-        setTimeout(function () { run(cover, function () { cover.remove(); }, false); }, 60);
+        setTimeout(function () { run(cover, function () { cover.remove(); }, false, wo); }, 60);
       };
       if (document.readyState === 'complete') start();
       else { window.addEventListener('load', start); setTimeout(start, 2500); }
