@@ -66,9 +66,9 @@ html.fx-open, html.fx-open body { background-color: #3d1c5e !important; }
 .framer-v-163xu6l .framer-1dnbmn.fx-ft-bar { padding: 40px 36px; gap: 0; }
 .framer-v-163xu6l .framer-1dnbmn.fx-ft-bar > * { margin: 0; }
 .framer-v-163xu6l .fx-ft-barin { width: 100%; max-width: 1216px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.framer-v-163xu6l .fx-ft-legal { margin: 0; display: flex; align-items: center; gap: 6px; font: 400 12px/16px "DM Mono", monospace; color: rgba(255,255,255,.7); white-space: nowrap; }
+.framer-v-163xu6l .fx-ft-legal { margin: 0; display: flex; align-items: center; gap: 6px; font: 400 14px/20px "DM Mono", monospace; color: rgba(255,255,255,.7); white-space: nowrap; }
 .fx-ft-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.fx-ft-bot { flex: none; }
+.fx-ft-bot { flex: none; width: 16px; height: auto; }
 
 /* Phone footer (the Framer "Mobile" variant, under 600px): one column. Numbered list with dotted
    leaders first, then the heading, "say hi at" and the social links, then the legal bar. */
@@ -87,10 +87,10 @@ html.fx-open, html.fx-open body { background-color: #3d1c5e !important; }
 .framer-v-1npr59h .fx-ft-social { order: 2; }
 .framer-v-1npr59h .fx-ft-say { margin: 0; font: 400 16px/1.5 "DM Sans", "DM Sans Placeholder", sans-serif; color: rgba(255,255,255,.72); }
 .framer-v-1npr59h .fx-ft-social { display: flex; align-items: center; gap: 20px; font: 600 16px/1.5 "Space Grotesk", "Space Grotesk Placeholder", sans-serif; color: #fff; }
-.framer-X2Srr.framer-v-1npr59h .framer-1dnbmn.fx-ft-bar { padding: 20px 16px 28px; gap: 0; }
+.framer-X2Srr.framer-v-1npr59h .framer-1dnbmn.fx-ft-bar { padding: 24px 16px; gap: 0; }
 .framer-X2Srr.framer-v-1npr59h .framer-1dnbmn.fx-ft-bar > * { margin: 0; }
 .framer-v-1npr59h .fx-ft-barin { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.framer-v-1npr59h .fx-ft-legal { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font: 400 11px/16px "DM Mono", monospace; color: rgba(255,255,255,.7); }
+.framer-v-1npr59h .fx-ft-legal { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font: 400 13px/20px "DM Mono", monospace; color: rgba(255,255,255,.7); }
 
 /* Breakpoints: Framer shows its own tablet footer in a width range that differs from page to page.
    Ignore its ranges: the desktop footer from 960px up (the narrowest it fits), the phone footer below. */
