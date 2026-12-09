@@ -110,12 +110,18 @@
     }
     return null;
   }
+  /* Same rule as the reference site: look only at the distance moved since the previous
+     scroll event. More than 4px in one event slides the bar away (down) or back (up), so a
+     slow scroll leaves it where it is. Always shown near the top. Runs on the event itself
+     (not on the next frame) so the slide starts the instant the scroll does. */
+  function direction() {
+    var y = window.scrollY;
+    if (y < 10) root.classList.remove('hdr-hidden');
+    else if (y > last + 4) root.classList.add('hdr-hidden');
+    else if (y < last - 4) root.classList.remove('hdr-hidden');
+    last = y;
+  }
   function update() {
-    var y = Math.max(0, window.scrollY), d = y - last;
-    /* a small dead zone stops tiny scroll jitter from flicking the bar in and out */
-    if (y < 80 || d < -6) root.classList.remove('hdr-hidden');
-    else if (d > 6) root.classList.add('hdr-hidden');
-    if (Math.abs(d) > 6) last = y;
     var L = backdropLum();
     /* Pages with data-header-dark keep the name black on anything but a really dark
        backdrop (e.g. the purple footer), where white is the only legible option. */
@@ -139,6 +145,7 @@
   window.addEventListener('scroll', queuePointer, { passive: true });
 
   window.addEventListener('scroll', function () {
+    direction();
     if (!ticking) { ticking = true; requestAnimationFrame(update); }
   }, { passive: true });
   window.addEventListener('load', update);
