@@ -137,10 +137,23 @@
      made two screens tall, so the footer can stick in place while it opens. The page
      ends up exactly as long as before. The footer gets an explicit height because
      its own is a percentage of that wrapper. */
+  /* Phones: window.innerHeight changes every time Safari's bars slide in or out, which
+     resized the wrapper mid-scroll and shoved the content around. The largest viewport
+     (lvh) never changes, so all the maths use it; only the footer itself follows dvh. */
+  var probe = null;
+  function stableH() {
+    if (!(window.CSS && CSS.supports('height', '100lvh'))) return window.innerHeight;
+    if (!probe) {
+      probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+    }
+    return probe.offsetHeight || window.innerHeight;
+  }
   function shown(it) { return it.box && it.view.offsetParent; } // not a hidden breakpoint
 
   function layout() {
-    var h = window.innerHeight;
+    var h = stableH();
     items.forEach(function (it) {
       if (!shown(it)) return;
       it.box.style.height = 2 * h + 'px';
@@ -153,7 +166,7 @@
   }
 
   function measure() {
-    var h = window.innerHeight;
+    var h = stableH();
     items.forEach(function (it) {
       if (!shown(it)) return;
       // 0 when the section above has fully scrolled in, 1 at the bottom of the page
