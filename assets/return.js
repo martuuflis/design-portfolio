@@ -87,7 +87,7 @@
     rs.setProperty('--mx-r', Math.sqrt(dx * dx + dy * dy) * 1.02 + 'px');
     var clean = function () { ['--mx-x', '--mx-y', '--mx-r'].forEach(function (v) { rs.removeProperty(v); }); };
     window.addEventListener('pagereveal', function (e) {
-      if (e.viewTransition) e.viewTransition.finished.then(clean, clean); else clean();
+      if (e.viewTransition) { e.viewTransition.ready.catch(function () {}); e.viewTransition.finished.then(clean, clean); } else clean();
     });
   }
 
@@ -116,18 +116,29 @@
   window.addEventListener('load', restore);
   [100, 300, 700, 1200].forEach(function (ms) { setTimeout(restore, ms); });
 
-  // The circle waits (the case study stays frozen) until the page has loaded and the scroll
-  // position is applied, so the home doesn't jump while it is being revealed.
+  // The circle waits (the case study stays frozen) until the home has stopped changing:
+  // loaded, and its height unchanged for 300 ms with the scroll position applied. The
+  // scroll-driven sections keep growing the page after "load", so waiting for "load" alone
+  // let the home jump while it was being revealed. After release nothing moves it again.
   function release() {
     if (!holding) return;
     holding = false;
+    stopped = true;
     document.documentElement.classList.remove('mx-hold');
   }
   if (holding) {
-    window.addEventListener('load', function () {
-      restore();
-      requestAnimationFrame(function () { requestAnimationFrame(release); });
-    });
-    setTimeout(release, 1500);   /* never hold longer than this */
+    var t0 = performance.now();
+    var settle = function () {
+      var lastH = -1, since = performance.now();
+      (function tick(now) {
+        restore();
+        var h = document.documentElement.scrollHeight;
+        if (h !== lastH) { lastH = h; since = now; }
+        if (now - since >= 300 || now - t0 > 2500) return release();
+        requestAnimationFrame(tick);
+      })(since);
+    };
+    if (document.readyState === 'complete') settle(); else window.addEventListener('load', settle);
+    setTimeout(release, 3000);   /* never hold longer than this */
   }
 })();
