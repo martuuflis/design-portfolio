@@ -78,16 +78,58 @@
 
   /* Once the footer fills the screen, colour Safari's status and bottom bars too:
      older versions read theme-color, newer ones the page background. */
-  var meta = null;
+  var meta = null; // truthy while the footer tint is on
+  /* Before the footer opens, follow the section at the bottom edge: Safari's bottom bar
+     takes its colour from theme-color (older) or a fixed element / the page background
+     (newer), so all three are kept in step. */
+  var bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:8px;pointer-events:none;z-index:2147483000;background:#fff';
+  document.body.appendChild(bar);
+  var themeMeta = document.createElement('meta');
+  themeMeta.name = 'theme-color'; themeMeta.content = '#ffffff';
+  document.head.appendChild(themeMeta);
+  var secColor = '', secTick = false;
+  function paint(c) {
+    bar.style.background = c;
+    themeMeta.content = c;
+    document.documentElement.style.backgroundColor = c;
+  }
   function tint(on) {
     if (on === !!meta) return;
     document.documentElement.classList.toggle('fx-open', on);
-    if (!on) { meta.remove(); meta = null; return; }
-    meta = document.createElement('meta');
-    meta.name = 'theme-color';
-    meta.content = '#572885';
-    document.head.appendChild(meta);
+    meta = on;
+    if (on) paint('#572885'); else { secColor = ''; tintSection(); }
   }
+  function sectionColor() {
+    /* Scrolling up, Safari's bar grows back over the page: sample at the bottom of the
+       visual viewport, which is what sits right behind it. */
+    var vv = window.visualViewport;
+    var y = Math.min(window.innerHeight, vv ? vv.offsetTop + vv.height : window.innerHeight) - 6;
+    var els = document.elementsFromPoint(window.innerWidth / 2, Math.max(0, y));
+    for (var i = 0; i < els.length; i++) {
+      var c = getComputedStyle(els[i]).backgroundColor;
+      if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c;
+    }
+    return '#fff';
+  }
+  function tintSection() {
+    secTick = false;
+    if (meta) return; // footer open: its own colour wins
+    var c = sectionColor();
+    if (c === secColor) return;
+    secColor = c;
+    paint(c);
+  }
+  /* Straight on the event (no frame wait) so it also reacts while the bars slide back in. */
+  function onMove() { tintSection(); }
+  window.addEventListener('scroll', onMove, { passive: true });
+  window.addEventListener('touchmove', onMove, { passive: true });
+  window.addEventListener('resize', tintSection);
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize', tintSection);
+    visualViewport.addEventListener('scroll', tintSection);
+  }
+  tintSection();
 
   function render(it) {
     var p = it.cur;
