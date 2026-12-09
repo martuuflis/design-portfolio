@@ -104,7 +104,7 @@ html.fx-open, html.fx-open body { background-color: #3d1c5e !important; }
 }
 
 /* Short screens: when the whole column would not fit, the list splits in two columns (4 + 4). */
-@media (max-height: 740px) {
+@media (max-height: 620px) {
   .framer-v-1npr59h .fx-ft-mnav { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: 1fr; column-gap: 16px; margin-bottom: 28px; }
   .framer-v-1npr59h .fx-ft-row { font-size: 14px; align-items: flex-start; padding-top: 8px; min-height: 32px; gap: 10px; }
   .framer-v-1npr59h .fx-ft-num { width: 18px; padding-top: 2px; }
