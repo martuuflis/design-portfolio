@@ -2,12 +2,40 @@
    V2), at the same scroll position and without replaying the entrance animations.
    Loaded in <head> by both homes (with data-home) and by the case studies. */
 (function () {
-  var KEY = 'mx-home', FLAG = 'mx-return';
+  var KEY = 'mx-home', FLAG = 'mx-return', WIPE = 'mx-wipe';
   var isHome = document.currentScript.hasAttribute('data-home');
 
   function read(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function write(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   function saved() { try { return JSON.parse(read(KEY)); } catch (e) { return null; } }
+
+  /* V2 only: "MARTA" returns home through a circle that grows from the top-left corner
+     (like the intro's circle). It covers the case study, then opens again on the home. */
+  var DUR = 750;
+  function ease(t) { return 1 - Math.pow(1 - t, 3); }
+  function curtain() {
+    var d = document.createElement('div');
+    d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-color:#000;' +
+      'background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),' +
+      'linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:24px 24px';
+    return d;
+  }
+  function reach() { return Math.sqrt(innerWidth * innerWidth + innerHeight * innerHeight) * 1.02; }
+  function run(el, onDone, grow) {
+    var t0 = performance.now(), R = reach();
+    (function frame(now) {
+      var p = Math.min(1, (now - t0) / DUR), r = ease(p) * R;
+      if (grow) {
+        el.style.clipPath = el.style.webkitClipPath = 'circle(' + r + 'px at 0 0)';
+      } else {
+        var hole = 'radial-gradient(circle at 0 0, transparent ' + Math.max(0, r - 1) + 'px, #000 ' + r + 'px)';
+        el.style.webkitMaskImage = el.style.maskImage = hole;
+      }
+      if (p < 1) requestAnimationFrame(frame); else onDone();
+    })(t0);
+  }
+  function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
   if (!isHome) {
     document.addEventListener('click', function (e) {
@@ -19,7 +47,13 @@
       if (!m || !home) return;
       e.preventDefault();
       write(FLAG, '1');
-      location.assign(home.path + (m[2] || ''));
+      var go = function () { location.assign(home.path + (m[2] || '')); };
+      if (m[2] || reduced() || !/\/v2\//.test(home.path)) return go();
+      write(WIPE, '1');
+      var c = curtain();
+      c.style.clipPath = c.style.webkitClipPath = 'circle(0px at 0 0)';
+      document.documentElement.appendChild(c);
+      run(c, go, true);
     }, true);
     return;
   }
@@ -37,6 +71,24 @@
   if (!returning) return;
 
   window.mxReturning = true; // read by v2/assets/hero.js to skip the curtain
+
+  // Arrived through the circle: start covered, then open the circle from the top-left.
+  var wipe = read(WIPE) === '1';
+  try { sessionStorage.removeItem(WIPE); } catch (e) {}
+  if (wipe && flagged && !reduced()) {
+    var cover = curtain();
+    document.documentElement.appendChild(cover);
+    var open = function () {
+      var started = false;
+      var start = function () {
+        if (started) return; started = true;
+        setTimeout(function () { run(cover, function () { cover.remove(); }, false); }, 120);
+      };
+      if (document.readyState === 'complete') start();
+      else { window.addEventListener('load', start); setTimeout(start, 2500); }
+    };
+    open();
+  }
 
   // Entrance animations jump straight to their final state while the page settles.
   var still = document.createElement('style');
