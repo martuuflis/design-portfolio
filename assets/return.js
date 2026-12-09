@@ -9,45 +9,45 @@
   function write(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   function saved() { try { return JSON.parse(read(KEY)); } catch (e) { return null; } }
 
-  /* V2 only: "MARTA" returns home through a circle that grows from the top-left corner
-     (like the intro's circle). It covers the case study, then opens again on the home. */
-  var DUR = 330;
-  var TINT = '#c7dbe4', GRID = 'rgba(255,255,255,.16)';
-  /* The circle takes the case study's own accent (--mx-accent: pink on 30 Circles, blue on
-     the others). header.js can override it inline with white, so read the real value. */
-  function accent() {
-    var r = document.documentElement, inline = r.style.getPropertyValue('--mx-accent');
-    r.style.removeProperty('--mx-accent');
-    var v = getComputedStyle(r).getPropertyValue('--mx-accent').trim();
-    if (inline) r.style.setProperty('--mx-accent', inline);
-    return v || '#c7dbe4';
-  }
-  function ease(t) { return 1 - Math.pow(1 - t, 3); }
-  function curtain(tint) {
-    var d = document.createElement('div');
-    d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-color:' + (tint || TINT) + ';' +
-      'background-image:linear-gradient(' + GRID + ' 1px,transparent 1px),' +
-      'linear-gradient(90deg,' + GRID + ' 1px,transparent 1px);background-size:24px 24px';
-    return d;
-  }
+  /* V2 only: "MARTA" returns home through a black circle that grows out of the link,
+     covers the case study, and then opens again on the home page, from the same point. */
+  var DUR = 420;
+  var EASE = 'cubic-bezier(.65,0,.35,1)';  /* ease in-out; ease() below is the same curve */
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   /* distance from the origin to the farthest corner, so the circle always covers the screen */
   function reach(ox, oy) {
     var dx = Math.max(ox, innerWidth - ox), dy = Math.max(oy, innerHeight - oy);
     return Math.sqrt(dx * dx + dy * dy) * 1.02;
   }
-  function run(el, onDone, grow, o) {
-    var t0 = performance.now(), R = reach(o.x, o.y), at = o.x + 'px ' + o.y + 'px';
-    (function frame(now) {
+  /* Grow: a solid circle scaled with a transform, so it animates on the GPU. */
+  function grow(o, onDone) {
+    var R = reach(o.x, o.y), d = document.createElement('div');
+    d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;background:#000;border-radius:50%;' +
+      'will-change:transform;width:' + 2 * R + 'px;height:' + 2 * R + 'px;left:' + (o.x - R) + 'px;top:' + (o.y - R) + 'px;' +
+      'transform:scale(0)';
+    document.documentElement.appendChild(d);
+    var anim = d.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }],
+      { duration: DUR, easing: EASE, fill: 'forwards' });
+    anim.onfinish = onDone;
+  }
+  /* Open: a full black cover with a growing hole (a mask can't be a transform). */
+  function cover() {
+    var d = document.createElement('div');
+    d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:#000;will-change:mask-image';
+    document.documentElement.appendChild(d);
+    return d;
+  }
+  function open(el, o, onDone) {
+    var t0 = 0, R = reach(o.x, o.y), at = o.x + 'px ' + o.y + 'px';
+    requestAnimationFrame(function frame(now) {
+      if (!t0) t0 = now;
       var p = Math.min(1, (now - t0) / DUR), r = ease(p) * R;
-      if (grow) {
-        el.style.clipPath = el.style.webkitClipPath = 'circle(' + r + 'px at ' + at + ')';
-      } else {
-        var hole = 'radial-gradient(circle at ' + at + ', transparent ' + Math.max(0, r - 1) + 'px, #000 ' + r + 'px)';
-        el.style.webkitMaskImage = el.style.maskImage = hole;
-      }
+      el.style.webkitMaskImage = el.style.maskImage =
+        'radial-gradient(circle at ' + at + ', transparent ' + Math.max(0, r - 1) + 'px, #000 ' + r + 'px)';
       if (p < 1) requestAnimationFrame(frame); else onDone();
-    })(t0);
+    });
   }
   function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
@@ -66,11 +66,8 @@
       /* the circle grows out of the link itself (as fractions, so it survives a resize) */
       var lr = a.getBoundingClientRect();
       var o = { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2 };
-      write(WIPE, JSON.stringify({ c: accent(), x: o.x / innerWidth, y: o.y / innerHeight }));
-      var c = curtain(accent());
-      c.style.clipPath = c.style.webkitClipPath = 'circle(0px at ' + o.x + 'px ' + o.y + 'px)';
-      document.documentElement.appendChild(c);
-      run(c, go, true, o);
+      write(WIPE, JSON.stringify({ x: o.x / innerWidth, y: o.y / innerHeight }));
+      grow(o, go);
     }, true);
     return;
   }
@@ -89,23 +86,23 @@
 
   window.mxReturning = true; // read by v2/assets/hero.js to skip the curtain
 
-  // Arrived through the circle: start covered, then open the circle from the top-left.
+  // Arrived through the circle: start covered, then open the circle from the link.
   var wipe = null;
   try { wipe = JSON.parse(read(WIPE)); } catch (e) {}
   try { sessionStorage.removeItem(WIPE); } catch (e) {}
   if (wipe && flagged && !reduced()) {
-    var cover = curtain(wipe.c), wo = { x: wipe.x * innerWidth, y: wipe.y * innerHeight };
-    document.documentElement.appendChild(cover);
-    var open = function () {
+    var veil = cover(), wo = { x: wipe.x * innerWidth, y: wipe.y * innerHeight };
+    var arm = function () {
       var started = false;
       var start = function () {
         if (started) return; started = true;
-        setTimeout(function () { run(cover, function () { cover.remove(); }, false, wo); }, 60);
+        /* wait until the page has settled, so the opening isn't competing with loading work */
+        setTimeout(function () { requestAnimationFrame(function () { open(veil, wo, function () { veil.remove(); }); }); }, 150);
       };
       if (document.readyState === 'complete') start();
       else { window.addEventListener('load', start); setTimeout(start, 2500); }
     };
-    open();
+    arm();
   }
 
   // Entrance animations jump straight to their final state while the page settles.
