@@ -1,0 +1,82 @@
+/* Case-study header: only the "Marta Gracia" home link, pinned to the top-left
+   over the hero image. Work / Process / email are removed. */
+.framer-8r9qg {
+  position: fixed !important;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: transparent !important;
+  pointer-events: none;
+  padding: clamp(1rem, 2vw, 1.75rem) clamp(1.25rem, 4vw, 4.5rem) !important;
+  box-sizing: border-box;
+  height: auto !important;
+}
+.framer-8r9qg > :not(a) { display: none !important; }
+.framer-8r9qg > a {
+  pointer-events: auto;
+  width: auto !important;
+}
+.framer-8r9qg > a p,
+.framer-8r9qg > a .framer-text {
+  color: #fff !important;               /* default: white, the pages open on a hero image */
+  --framer-text-color: #fff !important;
+}
+
+/* Hide on scroll down, show on scroll up (toggled by header.js). */
+.framer-8r9qg { transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
+html.hdr-hidden .framer-8r9qg { transform: translateY(-100%); }
+
+/* Name link: "MARTA" in Space Grotesk, bold, all caps. */
+.framer-8r9qg > a p {
+  --framer-font-family: 'Space Grotesk', sans-serif !important;
+  --framer-font-size: 16px !important;
+  --framer-font-weight: 700 !important;
+  --framer-text-transform: uppercase !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: .04em !important;
+  line-height: 1.2 !important;
+}
+
+/* Hover underline draws in left to right, like the other CTAs, in the case
+   study's cursor colour (--mx-accent, set per page). */
+.framer-8r9qg > a p {
+  text-decoration: none !important;
+  background: linear-gradient(var(--mx-accent, #894ac9), var(--mx-accent, #894ac9)) 0 100% / 0 2px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size .45s cubic-bezier(.22, 1, .36, 1);
+}
+.framer-8r9qg > a:hover p,
+.framer-8r9qg > a:focus-visible p { background-size: 100% 2px; }
+
+/* Dark text only over light backgrounds; header.js picks whichever of white /
+   dark gives more contrast against what is under the name. */
+html.hdr-on-light .framer-8r9qg > a p,
+html.hdr-on-light .framer-8r9qg > a .framer-text {
+  color: #232f34 !important;
+  --framer-text-color: #232f34 !important;
+}
+/* Colour change is animated only after the first measurement, so the name never
+   flashes the wrong colour on load. */
+html.hdr-ready .framer-8r9qg > a p {
+  transition: color .25s, background-size .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Hidden until the first colour measurement, so it never shows the wrong colour. */
+html:not(.hdr-ready) .framer-8r9qg > a { visibility: hidden; }
+
+/* The name never takes the link hover colour; only the underline does. */
+.framer-8r9qg > a:hover p,
+.framer-8r9qg > a:focus-visible p,
+.framer-8r9qg > a:hover .framer-text {
+  color: #fff !important;
+  --framer-text-color: #fff !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html.hdr-on-light .framer-8r9qg > a:hover p,
+html.hdr-on-light .framer-8r9qg > a:focus-visible p,
+html.hdr-on-light .framer-8r9qg > a:hover .framer-text {
+  color: #232f34 !important;
+  --framer-text-color: #232f34 !important;
+}
