@@ -112,9 +112,10 @@
   }
   function update() {
     var y = Math.max(0, window.scrollY), d = y - last;
-    if (y < 80 || d < -4) root.classList.remove('hdr-hidden');
-    else if (d > 4) root.classList.add('hdr-hidden');
-    if (Math.abs(d) > 4) last = y;
+    /* a small dead zone stops tiny scroll jitter from flicking the bar in and out */
+    if (y < 80 || d < -6) root.classList.remove('hdr-hidden');
+    else if (d > 6) root.classList.add('hdr-hidden');
+    if (Math.abs(d) > 6) last = y;
     var L = backdropLum();
     /* Pages with data-header-dark keep the name black on anything but a really dark
        backdrop (e.g. the purple footer), where white is the only legible option. */
