@@ -23,7 +23,9 @@
       '::view-transition-group(root), ::view-transition-image-pair(root) { animation: none; }' +
       '::view-transition-old(root) { animation: none; mix-blend-mode: normal; }' +
       '::view-transition-new(root) { mix-blend-mode: normal; animation: mx-reveal ' + DUR +
-      'ms cubic-bezier(.76, 0, .24, 1) both; }';
+      'ms cubic-bezier(.76, 0, .24, 1) both; }' +
+      /* held at its first frame until the home page has settled (see release() below) */
+      'html.mx-hold::view-transition-new(root) { animation-play-state: paused; }';
     document.head.appendChild(st);
   }
   /* Only the MARTA -> V2 home trip animates; every other navigation stays instant. */
@@ -70,11 +72,13 @@
   window.mxReturning = true; // read by v2/assets/hero.js to skip the curtain
 
   // Arrived through the circle: reveal this page inside it, from the link's position.
-  var wipe = null;
+  var wipe = null, holding = false;
   try { wipe = JSON.parse(read(WIPE)); } catch (e) {}
   try { sessionStorage.removeItem(WIPE); } catch (e) {}
   if (CAN && wipe && flagged) {
     circleStyle();
+    holding = true;
+    document.documentElement.classList.add('mx-hold');
     window.addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
     var dx = Math.max(wipe.x, innerWidth - wipe.x), dy = Math.max(wipe.y, innerHeight - wipe.y);
     var rs = document.documentElement.style;
@@ -111,4 +115,19 @@
   document.addEventListener('DOMContentLoaded', restore);
   window.addEventListener('load', restore);
   [100, 300, 700, 1200].forEach(function (ms) { setTimeout(restore, ms); });
+
+  // The circle waits (the case study stays frozen) until the page has loaded and the scroll
+  // position is applied, so the home doesn't jump while it is being revealed.
+  function release() {
+    if (!holding) return;
+    holding = false;
+    document.documentElement.classList.remove('mx-hold');
+  }
+  if (holding) {
+    window.addEventListener('load', function () {
+      restore();
+      requestAnimationFrame(function () { requestAnimationFrame(release); });
+    });
+    setTimeout(release, 1500);   /* never hold longer than this */
+  }
 })();
