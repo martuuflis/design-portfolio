@@ -19,28 +19,39 @@
     var dx = Math.max(ox, innerWidth - ox), dy = Math.max(oy, innerHeight - oy);
     return Math.sqrt(dx * dx + dy * dy) * 1.02;
   }
-  /* Grow: a solid circle scaled with a transform, so it animates on the GPU. */
-  function grow(o, onDone) {
-    var R = reach(o.x, o.y), d = document.createElement('div');
-    d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;background:#000;border-radius:50%;' +
-      'will-change:transform;width:' + 2 * R + 'px;height:' + 2 * R + 'px;left:' + (o.x - R) + 'px;top:' + (o.y - R) + 'px;' +
-      'transform:scale(0)';
-    document.documentElement.appendChild(d);
-    var anim = d.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }],
-      { duration: DUR, easing: EASE, fill: 'forwards' });
-    anim.onfinish = onDone;
-  }
-  /* Open: a full black cover with a growing hole (a mask can't be a transform). */
-  function cover() {
+  /* The same black grid as the intro curtain. */
+  var BG = 'background-color:#000;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),' +
+    'linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:24px 24px;';
+  function layer() {
     var d = document.createElement('div');
     d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:#000;will-change:mask-image';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;will-change:clip-path,mask-image;' + BG;
     document.documentElement.appendChild(d);
     return d;
   }
+  /* Both directions are driven by the Web Animations API (the browser's own frame clock)
+     over a layer that is painted once, rather than repainting it from a script each frame. */
+  var PROP = false;
+  try { CSS.registerProperty({ name: '--mx-r', syntax: '<length>', inherits: false, initialValue: '0px' }); PROP = true; } catch (e) {
+    PROP = !!(window.CSS && CSS.registerProperty && /already/i.test(String(e)));
+  }
+  function grow(o, onDone) {
+    var R = reach(o.x, o.y), d = layer(), at = ' at ' + o.x + 'px ' + o.y + 'px)';
+    d.style.clipPath = d.style.webkitClipPath = 'circle(0px' + at;
+    d.animate([{ clipPath: 'circle(0px' + at }, { clipPath: 'circle(' + R + 'px' + at }],
+      { duration: DUR, easing: EASE, fill: 'forwards' }).onfinish = onDone;
+  }
+  function cover() { return layer(); }
   function open(el, o, onDone) {
-    var t0 = 0, R = reach(o.x, o.y), at = o.x + 'px ' + o.y + 'px';
+    var R = reach(o.x, o.y), at = o.x + 'px ' + o.y + 'px';
+    if (PROP) {
+      el.style.webkitMaskImage = el.style.maskImage =
+        'radial-gradient(circle at ' + at + ', transparent var(--mx-r), #000 calc(var(--mx-r) + 1px))';
+      el.animate([{ '--mx-r': '0px' }, { '--mx-r': R + 'px' }],
+        { duration: DUR, easing: EASE, fill: 'forwards' }).onfinish = onDone;
+      return;
+    }
+    var t0 = 0;
     requestAnimationFrame(function frame(now) {
       if (!t0) t0 = now;
       var p = Math.min(1, (now - t0) / DUR), r = ease(p) * R;
