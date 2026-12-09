@@ -78,15 +78,24 @@
 
   /* Once the footer fills the screen, colour Safari's status and bottom bars too:
      older versions read theme-color, newer ones the page background. */
-  var meta = null;
+  var meta = null, edges = null;
   function tint(on) {
     if (on === !!meta) return;
     document.documentElement.classList.toggle('fx-open', on);
-    if (!on) { meta.remove(); meta = null; return; }
+    if (!on) { meta.remove(); meta = null; edges.hidden = true; return; }
     meta = document.createElement('meta');
     meta.name = 'theme-color';
     meta.content = '#572885';
     document.head.appendChild(meta);
+    // Safari 26+ ignores theme-color and tints each bar with the fixed element touching
+    // that edge: thin fixed strips at the top (card colour) and bottom (dark bar colour).
+    if (!edges) {
+      edges = document.createElement('div');
+      edges.className = 'fx-edges';
+      edges.innerHTML = '<i></i><i></i>';
+      document.body.appendChild(edges);
+    }
+    edges.hidden = false;
   }
 
   function render(it) {

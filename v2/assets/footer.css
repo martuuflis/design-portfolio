@@ -34,6 +34,12 @@
    colour, for Safari's bottom bar; theme-color gives the status bar the card's. */
 html.fx-open, html.fx-open body { background-color: #3d1c5e !important; }
 
+/* Edge strips for Safari's bars (see tint() in footer.js) */
+.fx-edges[hidden] { display: none; }
+.fx-edges i { position: fixed; left: 0; right: 0; height: 4px; z-index: 2147483000; pointer-events: none; }
+.fx-edges i:first-child { top: 0; background: #572885; }
+.fx-edges i:last-child { bottom: 0; background: #3d1c5e; }
+
 /* The same square grid as the intro and the page, in white over the purple (on top, so
    one grid runs across the card and the social bar; on white text it can't be seen). */
 .framer-1obbgbi { position: relative; }
