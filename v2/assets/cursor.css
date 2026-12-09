@@ -59,7 +59,8 @@
   scale: 0;
   transition: scale 0.04s ease-in;
 }
-.mx-hring svg { display: block; width: 100%; height: 100%; }
+.mx-hring { overflow: visible; }
+.mx-hring svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 
 /* click burst — appears as ring+dots disappear */
