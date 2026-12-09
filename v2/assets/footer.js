@@ -58,7 +58,7 @@
       words: heading ? splitWords(heading) : [],
       email: emailWrap,
       social: social,
-      links: social ? [].slice.call(social.querySelectorAll('a')) : [],
+      links: [].slice.call(root.querySelectorAll('.fx-ft-social a, .fx-ft-row, .fx-ft-barin')),
       glow: glow, cur: 0, target: 0,
       gx: 50, gy: 50, gtx: 50, gty: 50, gOn: 0, gOnT: 0
     };
@@ -110,7 +110,7 @@
       it.email.style.transform = 'translate3d(0,' + ((1 - te) * 28).toFixed(2) + 'px,0)';
     }
     it.links.forEach(function (a, i) {
-      var tl = seg(p, 0.7 + i * 0.05, 0.2);
+      var tl = seg(p, 0.6 + i * 0.02, 0.18); // 12 items: the last one lands exactly at p = 1
       a.style.opacity = tl.toFixed(3);
       a.style.transform = 'translate3d(0,' + ((1 - tl) * 16).toFixed(2) + 'px,0)';
     });

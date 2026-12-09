@@ -15,12 +15,13 @@
 .fx-landed .fx-word, .fx-landed .fx-word > span { display: inline; overflow: visible; padding: 0; margin: 0; will-change: auto; }
 
 .fx-footer .framer-1dimr08 .framer-1sl1y4l { will-change: transform, opacity; }
-.fx-footer .framer-1dnbmn a { display: inline-block; will-change: transform, opacity; }
+.fx-footer .fx-ft-row, .fx-footer .fx-ft-social a, .fx-footer .fx-ft-barin { will-change: transform, opacity; }
 
-/* Email: underline that draws in on hover */
-.framer-1dimr08 .framer-1sl1y4l a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .45s cubic-bezier(.22,1,.36,1); text-decoration: none; }
-.framer-1dimr08 .framer-1sl1y4l a:hover,
-.framer-1dimr08 .framer-1sl1y4l a:focus-visible { background-size: 100% 2px; }
+/* Links: underline that draws in on hover */
+.fx-ft a { text-decoration: none; color: inherit; }
+.fx-ft .fx-ft-t { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .45s cubic-bezier(.22,1,.36,1); }
+.fx-ft a:hover .fx-ft-t, .fx-ft a:focus-visible .fx-ft-t,
+.fx-ft a.fx-ft-t:hover, .fx-ft a.fx-ft-t:focus-visible { background-size: 100% 1.5px; }
 
 /* Circle reveal (see footer.js): the footer sticks to the screen while it opens, over
    the section above, which stays pinned underneath. */
@@ -45,3 +46,25 @@ html.fx-open, html.fx-open body { background-color: #3d1c5e !important; }
   background-size: 24px 24px;
   background-position: 0 var(--fx-grid-y, 0); /* see alignGrid() in footer.js */
 }
+
+/* Desktop footer layout (the Framer "Desktop" variant, 960px and up). Tablet and phone keep Framer's own. */
+.framer-v-163xu6l .framer-1dimr08.fx-ft { padding: 96px 8px; gap: 0; }
+.framer-v-163xu6l .framer-1dimr08.fx-ft > * { margin: 0; }
+.framer-v-163xu6l .fx-ft-inner { width: 100%; max-width: 1216px; display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
+.framer-v-163xu6l .fx-ft-left { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; min-width: 0; }
+.framer-v-163xu6l .fx-ft-left .framer-1pvyvyr { display: block; width: auto; padding: 0; }
+.framer-v-163xu6l .fx-ft-left .framer-1sl1y4l { margin-top: -39px; }
+.framer-v-163xu6l .fx-ft-left .framer-o98xo6 { white-space: pre-wrap; }
+.framer-v-163xu6l .fx-ft-say { margin: 0; font: 400 16px/1.5 "DM Sans", "DM Sans Placeholder", sans-serif; color: rgba(255,255,255,.72); }
+.framer-v-163xu6l .fx-ft-social { display: flex; align-items: center; gap: 16px; }
+.framer-v-163xu6l .fx-ft-social a, .framer-v-163xu6l .fx-ft-row { font: 600 16px/1.5 "Space Grotesk", "Space Grotesk Placeholder", sans-serif; letter-spacing: 0; color: #fff; }
+.framer-v-163xu6l .fx-ft-nav { display: flex; align-items: center; gap: 48px; }
+.framer-v-163xu6l .fx-ft-col { display: flex; flex-direction: column; align-items: flex-end; gap: 24px; white-space: nowrap; }
+.framer-v-163xu6l .fx-ft-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.framer-v-163xu6l .fx-ft-num { font: 400 12px/1 "DM Mono", monospace; color: rgba(255,255,255,.6); }
+.framer-v-163xu6l .framer-1dnbmn.fx-ft-bar { padding: 40px 36px; gap: 0; }
+.framer-v-163xu6l .framer-1dnbmn.fx-ft-bar > * { margin: 0; }
+.framer-v-163xu6l .fx-ft-barin { width: 100%; max-width: 1216px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.framer-v-163xu6l .fx-ft-legal { margin: 0; display: flex; align-items: center; gap: 6px; font: 400 12px/16px "DM Mono", monospace; color: rgba(255,255,255,.7); white-space: nowrap; }
+.fx-ft-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fx-ft-bot { flex: none; }
