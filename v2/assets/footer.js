@@ -110,7 +110,7 @@
       it.email.style.transform = 'translate3d(0,' + ((1 - te) * 28).toFixed(2) + 'px,0)';
     }
     it.links.forEach(function (a, i) {
-      var tl = seg(p, 0.6 + i * 0.02, 0.18); // 12 items: the last one lands exactly at p = 1
+      var tl = seg(p, 0.6 + i * 0.018, 0.18); // up to 12 items: the last one lands exactly at p = 1
       a.style.opacity = tl.toFixed(3);
       a.style.transform = 'translate3d(0,' + ((1 - tl) * 16).toFixed(2) + 'px,0)';
     });

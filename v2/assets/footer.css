@@ -25,7 +25,8 @@
 
 /* Circle reveal (see footer.js): the footer sticks to the screen while it opens, over
    the section above, which stays pinned underneath. */
-.fx-circle { z-index: 3; pointer-events: none; }
+/* above the fixed headers (z-index 100 on the case pages), so the footer covers them */
+.fx-circle { z-index: 1000; pointer-events: none; }
 .fx-view { position: sticky !important; pointer-events: auto; }
 .fx-under { position: sticky !important; }
 .fx-circle .framer-1dimr08, .fx-circle .framer-1dnbmn { border-radius: 0 !important; }
@@ -48,7 +49,7 @@ html.fx-open, html.fx-open body { background-color: #3d1c5e !important; }
 }
 
 /* Desktop footer layout (the Framer "Desktop" variant, 960px and up). Tablet and phone keep Framer's own. */
-.framer-v-163xu6l .framer-1dimr08.fx-ft { padding: 96px 8px; gap: 0; }
+.framer-v-163xu6l .framer-1dimr08.fx-ft { padding: 96px 36px; gap: 0; }
 .framer-v-163xu6l .framer-1dimr08.fx-ft > * { margin: 0; }
 .framer-v-163xu6l .fx-ft-inner { width: 100%; max-width: 1216px; display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
 .framer-v-163xu6l .fx-ft-left { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; min-width: 0; }
@@ -68,3 +69,43 @@ html.fx-open, html.fx-open body { background-color: #3d1c5e !important; }
 .framer-v-163xu6l .fx-ft-legal { margin: 0; display: flex; align-items: center; gap: 6px; font: 400 12px/16px "DM Mono", monospace; color: rgba(255,255,255,.7); white-space: nowrap; }
 .fx-ft-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .fx-ft-bot { flex: none; }
+
+/* Phone footer (the Framer "Mobile" variant, under 600px): one column. Numbered list with dotted
+   leaders first, then the heading, "say hi at" and the social links, then the legal bar. */
+/* list + heading + links are centred in the purple area */
+.framer-X2Srr.framer-v-1npr59h .framer-1dimr08.fx-ft { padding: 24px 16px; gap: 0; justify-content: center; }
+.framer-X2Srr.framer-v-1npr59h .framer-1dimr08.fx-ft > * { margin: 0; }
+.framer-v-1npr59h .fx-ft-inner { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
+.framer-v-1npr59h .fx-ft-mnav { display: flex; flex-direction: column; margin-bottom: 36px; }
+.framer-v-1npr59h .fx-ft-row { display: flex; align-items: center; justify-content: flex-start; gap: 16px; min-height: 36px; font: 600 16px/1.2 "Space Grotesk", "Space Grotesk Placeholder", sans-serif; color: #fff; }
+.framer-v-1npr59h .fx-ft-num { flex: none; width: 20px; font: 400 12px/1 "DM Mono", monospace; color: rgba(255,255,255,.6); }
+.framer-v-1npr59h .fx-ft-left { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.framer-v-1npr59h .fx-ft-left .framer-1pvyvyr { display: block; width: auto; padding: 0; }
+.framer-v-1npr59h .fx-ft-left .framer-o98xo6 { width: auto; white-space: pre-wrap; }
+.framer-X2Srr.framer-v-1npr59h .fx-ft-left .framer-1sl1y4l { width: auto; margin-top: -15px; order: 1; }
+.framer-X2Srr.framer-v-1npr59h .fx-ft-left .framer-o98xo6 { order: 0; }
+.framer-v-1npr59h .fx-ft-social { order: 2; }
+.framer-v-1npr59h .fx-ft-say { margin: 0; font: 400 16px/1.5 "DM Sans", "DM Sans Placeholder", sans-serif; color: rgba(255,255,255,.72); }
+.framer-v-1npr59h .fx-ft-social { display: flex; align-items: center; gap: 20px; font: 600 16px/1.5 "Space Grotesk", "Space Grotesk Placeholder", sans-serif; color: #fff; }
+.framer-X2Srr.framer-v-1npr59h .framer-1dnbmn.fx-ft-bar { padding: 20px 16px 28px; gap: 0; }
+.framer-X2Srr.framer-v-1npr59h .framer-1dnbmn.fx-ft-bar > * { margin: 0; }
+.framer-v-1npr59h .fx-ft-barin { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.framer-v-1npr59h .fx-ft-legal { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font: 400 11px/16px "DM Mono", monospace; color: rgba(255,255,255,.7); }
+
+/* Breakpoints: Framer shows its own tablet footer in a width range that differs from page to page.
+   Ignore its ranges: the desktop footer from 960px up (the narrowest it fits), the phone footer below. */
+@media (min-width: 960px) {
+  .ssr-variant:has(> .framer-X2Srr.framer-v-163xu6l) { display: contents !important; }
+  .ssr-variant:has(> .framer-X2Srr.framer-v-1npr59h), .ssr-variant:has(> .framer-X2Srr.framer-v-1kplxtm) { display: none !important; }
+}
+@media (max-width: 959.98px) {
+  .ssr-variant:has(> .framer-X2Srr.framer-v-1npr59h) { display: contents !important; }
+  .ssr-variant:has(> .framer-X2Srr.framer-v-163xu6l), .ssr-variant:has(> .framer-X2Srr.framer-v-1kplxtm) { display: none !important; }
+}
+
+/* Short screens: when the whole column would not fit, the list splits in two columns (4 + 4). */
+@media (max-height: 740px) {
+  .framer-v-1npr59h .fx-ft-mnav { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: 1fr; column-gap: 16px; margin-bottom: 28px; }
+  .framer-v-1npr59h .fx-ft-row { font-size: 14px; align-items: flex-start; padding-top: 8px; min-height: 32px; gap: 10px; }
+  .framer-v-1npr59h .fx-ft-num { width: 18px; padding-top: 2px; }
+}
